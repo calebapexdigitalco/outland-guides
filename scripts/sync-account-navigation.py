@@ -6,6 +6,7 @@ import re
 PROJECT=Path(__file__).resolve().parents[1]
 TEMPLATE=PROJECT/'templates/account-navigation.html'
 VERSION='nav-20261108'
+STYLES_VERSION='ui-type-1'
 VOID={'area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr'}
 
 class Elements(HTMLParser):
@@ -64,7 +65,7 @@ def synchronize(text,component):
         keep=next((n for n in toggles if any('nav-actions' in p['attrs'].get('class','').split() for p in n['parents'])),toggles[0])
         for duplicate in sorted((n for n in toggles if n is not keep),key=lambda n:n['start'],reverse=True):
             text=text[:duplicate['start']]+text[duplicate['end']:]
-    assets=f'<link rel="stylesheet" href="/assets/account-navigation.css?v={VERSION}" />\n<script defer src="/assets/account-navigation.js?v={VERSION}"></script>'
+    assets=f'<link rel="stylesheet" href="/assets/account-navigation.css?v={STYLES_VERSION}" />\n<script defer src="/assets/account-navigation.js?v={VERSION}"></script>'
     text=re.sub(r'<link\b[^>]*href="/assets/account-navigation\.css[^" ]*"[^>]*>\s*','',text)
     text=re.sub(r'<script\b[^>]*src="/assets/account-navigation\.js[^" ]*"[^>]*></script>\s*','',text)
     return text.replace('</head>',assets+'\n</head>',1)

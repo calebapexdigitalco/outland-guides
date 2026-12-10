@@ -110,7 +110,7 @@
   });
 })();
 
-/* Shared footer preparation links and current Fuego card artwork. */
+/* Shared footer preparation links. */
 (function(){
   function updatePrepareLinks(){
     document.querySelectorAll('footer').forEach(footer=>{
@@ -120,13 +120,7 @@
       list.innerHTML=list.tagName==='UL'?'<li><a class="hover:text-summit" href="/gear-help">Gear Help</a></li><li><a class="hover:text-summit" href="/faq">Trip FAQs</a></li><li><a class="hover:text-summit" href="/faq">Safety Standards</a></li>':'<a class="block hover:text-summit" href="/gear-help">Gear Help</a><a class="block hover:text-summit" href="/faq">Trip FAQs</a><a class="block hover:text-summit" href="/faq">Safety Standards</a>';
     });
   }
-  function updateFuegoCard(){
-    if(!/\/(index\.html)?$/.test(location.pathname))return;
-    const card=[...document.querySelectorAll('.expedition-card')].find(item=>item.querySelector('a[href="/volcan-de-fuego"]'));
-    const image=card?.querySelector('.card-image');
-    if(image)image.style.backgroundImage="url('/assets/volcan-de-fuego-cone-eruption.png')";
-  }
-  document.addEventListener('DOMContentLoaded',()=>{updatePrepareLinks();updateFuegoCard()});
+  document.addEventListener('DOMContentLoaded',updatePrepareLinks);
 })();
 
 /* Legal links are shared across every page, including rebuilt footers. */

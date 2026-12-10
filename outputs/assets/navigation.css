@@ -1,4 +1,36 @@
 /* Shared Outland Guides navigation — loaded by every site page. */
+:root {
+  --ui-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+#site-nav,
+body :is(button, [role="button"], input[type="submit"]),
+main a:is(.inline-flex, .rounded-full),
+main :is(.expedition-card, .route-side) a,
+.portal-button {
+  font-family: var(--ui-font);
+}
+
+body :is(button, [role="button"]):not(.price-choice),
+main a:is(.inline-flex, .rounded-full),
+main .expedition-card a,
+main [data-panel] .route-side a,
+.rf-button,
+.portal :is(button, .portal-button) {
+  font-weight: 700;
+  letter-spacing: .045em;
+}
+
+#site-nav :is(.expedition-menu a, #mobile-menu a, #mobile-menu button) {
+  font-weight: 700;
+  letter-spacing: .045em;
+}
+
+main [role="tablist"] .tab[data-tab] {
+  font-weight: 700;
+  letter-spacing: .045em;
+}
+
 /* Shared disclosure behavior, including pointer travel and keyboard navigation. */
 #site-nav .expedition-trigger .expedition-menu {
   top:100%;margin-top:0!important;transform:translate(-50%,8px);
@@ -22,7 +54,8 @@
   background:#A5592E !important;
   color:#FFF !important;
   box-shadow:none !important;
-  font-weight:900;
+  font-weight:700;
+  letter-spacing:.045em;
   text-align:center;
   text-decoration:none;
   transition:background-color .2s ease,box-shadow .2s ease,border-color .2s ease;
@@ -95,8 +128,9 @@ main > section:first-child a[href="/contact"]:hover {
 
 #site-nav .lg\:flex {
   gap: 2rem !important;
-  font-size: .82rem !important;
-  letter-spacing: .13em !important;
+  font-size: .85rem !important;
+  font-weight: 700;
+  letter-spacing: .045em !important;
   transition: font-size .28s ease, gap .28s ease;
 }
 
@@ -135,7 +169,7 @@ main > section:first-child a[href="/contact"]:hover {
 
 #site-nav.nav-scrolled .lg\:flex {
   gap: 1.5rem !important;
-  font-size: .73rem !important;
+  font-size: .8rem !important;
 }
 
 @media (max-width: 1023px) {
@@ -156,10 +190,10 @@ main > section:first-child a[href="/contact"]:hover {
   background: #A5592E;
   padding: .65rem .88rem;
   color: #fff !important;
-  font-size: .61rem;
-  font-weight: 900;
+  font-size: .75rem;
+  font-weight: 750;
   line-height: 1;
-  letter-spacing: .09em;
+  letter-spacing: .035em;
   text-transform: uppercase;
   box-shadow: 0 8px 24px rgba(165, 89, 46, .25);
 }
@@ -187,7 +221,7 @@ main > section:first-child a[href="/contact"]:hover {
 @media (max-width: 639px) {
   #site-nav > div:first-child { padding-left: .8rem !important; padding-right: .8rem !important; gap: .45rem; }
   #site-nav > div:first-child > a:first-child img { height: 2.55rem !important; max-width: 8.9rem; object-fit: contain; object-position: left center; }
-  #site-nav .mobile-book-cta { padding-left: .68rem; padding-right: .68rem; font-size: .56rem; letter-spacing: .065em; }
+  #site-nav .mobile-book-cta { padding-left: .68rem; padding-right: .68rem; font-size: .7rem; letter-spacing: .03em; }
   #site-nav #menu-toggle { flex: 0 0 2.5rem; width: 2.5rem; height: 2.5rem; }
 }
 
@@ -200,6 +234,7 @@ main > section:first-child a[href="/contact"]:hover {
 #site-nav > div:first-child { gap:1rem; }
 #site-nav .lg\:flex { margin-left:auto; margin-right:auto; }
 #site-nav #mobile-menu a { text-transform:uppercase; }
+#site-nav .mobile-book-cta { font-weight:750; }
 #custom-expedition-cta { max-width:64rem; margin-left:auto; margin-right:auto; }
 #custom-expedition-cta > div { justify-content:center; gap:2rem; }
 #custom-expedition-cta > div > div { max-width:35rem; }
@@ -208,6 +243,7 @@ main > section:first-child a[href="/contact"]:hover {
 #inquiry-modal input, #inquiry-modal textarea { color:#fff; }
 @media (max-width:639px) {
   #site-nav .nav-actions { gap:.55rem; }
+  main .expedition-hero-actions > button { letter-spacing:.045em !important; }
   #custom-expedition-cta > div { align-items:flex-start; gap:1.25rem; }
   #hero .hero-copy h1 { font-size:clamp(3.25rem,14vw,5.5rem); line-height:.94; letter-spacing:-.055em; }
   #hero .hero-subtitle { font-size:.94rem; line-height:1.6; padding:.65rem .75rem; }

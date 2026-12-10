@@ -16,6 +16,39 @@
   object-fit:cover;
 }
 
+.safari-wildlife-card {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+
+.safari-wildlife-body {
+  flex:1;
+}
+
+.safari-photo-credit {
+  margin:.4rem .25rem 0;
+  color:rgba(253,253,253,.62);
+  font-size:.6875rem;
+  line-height:1.45;
+  text-align:right;
+}
+
+.safari-photo-credit a {
+  text-decoration:underline;
+  text-underline-offset:.14em;
+}
+
+.safari-photo-credit a:hover {
+  color:#fdfdfd;
+}
+
+.safari-hero-credit {
+  position:absolute;
+  right:1.25rem;
+  bottom:.75rem;
+}
+
 @media (max-width:639px) {
   .safari-page .safari-hero-photo {
     top:5rem;
