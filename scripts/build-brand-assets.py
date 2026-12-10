@@ -35,7 +35,7 @@ def main():
         'outland': ('kilimanjaro-expedition.png', ['GLOBAL SUMMITS.', 'LOCAL LEGENDS.'], 'KILIMANJARO / FUEGO / TANZANIA SAFARIS'),
         'kilimanjaro': ('kilimanjaro-expedition.png', ['YOUR ROUTE.', 'AFRICA\u2019S ROOF.'], 'MOUNT KILIMANJARO / TANZANIA'),
         'fuego': ('fuego-gallery-night-eruption.jpeg', ['AFTER DARK.', 'ABOVE IT ALL.'], 'ACATENANGO & VOLC\u00c1N DE FUEGO / GUATEMALA'),
-        'safari': ('wildlife-safari-expedition.png', ['THE WILD.', 'WITH LOCAL EYES.'], 'NGORONGORO & SERENGETI / TANZANIA'),
+        'safari': ('safari-real/hero-1920.webp', ['WILDLIFE', 'SAFARI'], 'NGORONGORO & SERENGETI / TANZANIA'),
     }
     for name,(photo,lines,kicker) in cards.items():
         card = ImageOps.fit(ImageOps.exif_transpose(Image.open(ASSETS/photo)).convert('RGB'), (1200,630), centering=(.5,.3)).convert('RGBA')
@@ -57,7 +57,11 @@ def main():
         d.line((64,526,1136,526),fill=(240,237,227,70),width=1)
         d.text((64,551),kicker,font=font(16,True),fill=CREAM)
         d.text((936,550),'outlandguides.com',font=font(20),fill=CREAM)
-        card.convert('RGB').save(ASSETS/f'share-{name}-v1.jpg',quality=90,optimize=True,progressive=True)
+        destination = ASSETS / f'share-{name}-v1.jpg'
+        if name == 'safari':
+            d.text((64,584),'Elephants, Serengeti · Noel Feans · CC BY 2.0 · Cropped',font=font(14),fill=CREAM)
+            destination = ASSETS / 'safari-real/share-safari.jpg'
+        card.convert('RGB').save(destination,quality=90,optimize=True,progressive=True)
     print('Arrow favicons and four 1200x630 sharing cards exported.')
 
 if __name__=='__main__': main()

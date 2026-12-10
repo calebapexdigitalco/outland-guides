@@ -1,3 +1,28 @@
 /* Safari uses the expedition design system with full-width text modules. */
 @media (min-width:1024px){.safari-page .route-card{display:block}.safari-page .route-card .route-copy{max-width:none}}
-.wildlife-visual{aspect-ratio:1/1.04;background-image:url('tanzania-wildlife-triptych.png');background-size:300% 100%;background-repeat:no-repeat;transition:transform .35s ease,filter .35s ease}.wildlife-visual:hover{filter:saturate(1.08);transform:scale(1.025)}.wildlife-visual.elephant{background-position:0 center}.wildlife-visual.lion{background-position:50% center}.wildlife-visual.giraffe{background-position:100% center}
+.safari-hero-photo {
+  object-position:54% 50%;
+}
+
+.safari-hero-shade {
+  background:linear-gradient(90deg,rgba(26,26,26,.86),rgba(26,26,26,.50) 42%,rgba(26,26,26,.08) 80%),
+             linear-gradient(0deg,rgba(26,26,26,.96),transparent 62%);
+}
+
+.safari-wildlife-photo {
+  aspect-ratio:672 / 700;
+  width:100%;
+  height:auto;
+  object-fit:cover;
+}
+
+@media (max-width:639px) {
+  .safari-page .safari-hero-photo {
+    top:5rem;
+    bottom:auto;
+    height:22rem;
+  }
+  .safari-hero-shade {
+    background:linear-gradient(180deg,rgba(26,26,26,.08) 14%,rgba(26,26,26,.18) 29%,#1a1a1a 66%);
+  }
+}

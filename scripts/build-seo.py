@@ -31,9 +31,9 @@ def main():
         s=re.sub(r'<script\b[^>]*id="outland-structured-data"[^>]*>.*?</script>','',s,flags=re.S)
         url=SITE+('/' if slug=='index' else '/'+slug)
         robots='noindex,follow' if slug in {'account','payments'} else 'index,follow,max-image-preview:large'
-        image=SITE+'/assets/share-'+({'kilimanjaro':'kilimanjaro','volcan-de-fuego':'fuego','safari':'safari'}.get(slug,'outland'))+'-v1.jpg'
+        image=SITE+('/assets/safari-real/share-safari.jpg' if slug=='safari' else '/assets/share-'+({'kilimanjaro':'kilimanjaro','volcan-de-fuego':'fuego'}.get(slug,'outland'))+'-v1.jpg')
         share_title='Outland Guides | Global summits. Local legends.' if slug=='index' else title
-        image_alt='Outland Guides — '+({'kilimanjaro':'Your route. Africa’s roof.','volcan-de-fuego':'After dark. Above it all.','safari':'The wild. With local eyes.'}.get(slug,'Global summits. Local legends.'))
+        image_alt='Outland Guides Wildlife Safari in Tanzania, with elephants in the Serengeti' if slug=='safari' else 'Outland Guides — '+({'kilimanjaro':'Your route. Africa’s roof.','volcan-de-fuego':'After dark. Above it all.'}.get(slug,'Global summits. Local legends.'))
         tags='\n<meta name="description" content="'+escape(description,quote=True)+'"/>\n<meta name="robots" content="'+robots+'"/>\n<link rel="canonical" href="'+url+'"/>\n'
         for prop,value in {'og:type':'website','og:locale':'en_US','og:site_name':'Outland Guides','og:title':share_title,'og:description':description,'og:url':url,'og:image':image,'og:image:secure_url':image,'og:image:type':'image/jpeg','og:image:width':'1200','og:image:height':'630','og:image:alt':image_alt}.items():tags+='<meta property="'+prop+'" content="'+escape(value,quote=True)+'"/>\n'
         for name,value in {'twitter:card':'summary_large_image','twitter:title':share_title,'twitter:description':description,'twitter:image':image,'twitter:image:alt':image_alt}.items():tags+='<meta name="'+name+'" content="'+escape(value,quote=True)+'"/>\n'
