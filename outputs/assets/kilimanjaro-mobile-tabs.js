@@ -49,7 +49,7 @@
       const hero=document.querySelector('main > section:first-child');
       if(kilimanjaro)hero?.classList.add('kilimanjaro-hero');
       const copy=hero?.querySelector('h1')?.parentElement;
-      if(copy&&!copy.querySelector('[data-explore-trip]')){
+      if(safari&&copy&&!copy.querySelector('[data-explore-trip]')){
         const expedition=safari?'Wildlife Safari':'Mount Kilimanjaro';
         copy.insertAdjacentHTML('beforeend',`<div class="expedition-hero-actions mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap"><button type="button" data-explore-trip class="inline-flex items-center justify-center rounded-full bg-summit px-6 py-3 text-xs font-black uppercase tracking-[.12em] text-white shadow-ember transition hover:bg-[#7A4323]">Explore the trip</button><button type="button" data-open-modal data-expedition="${expedition}" class="inline-flex items-center justify-center rounded-full border border-white/30 bg-black/20 px-6 py-3 text-xs font-black uppercase tracking-[.12em] text-white transition hover:border-white">Plan your dates</button></div>`);
         copy.querySelector('[data-explore-trip]').addEventListener('click',()=>revealTab(tabList.querySelector('[data-tab="overview"]')));

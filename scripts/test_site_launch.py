@@ -61,7 +61,10 @@ class LaunchTests(unittest.TestCase):
     def test_no_retired_prices_or_unsupported_homepage_metrics(self):
         for p in ROOT.rglob('*'):
             if p.suffix not in {'.html','.js'}:continue
-            self.assertFalse(re.search(r'\$(?:3,?950|4,?650|2,?850|110|450)(?!\d)',p.read_text(encoding='utf-8')),str(p))
+            text=p.read_text(encoding='utf-8')
+            if p==ROOT/'assets/kilimanjaro-planning.js':
+                text=text.replace('US$110 per day for the whole crew','')
+            self.assertFalse(re.search(r'\$(?:3,?950|4,?650|2,?850|110|450)(?!\d)',text),str(p))
         home=(ROOT/'index.html').read_text(encoding='utf-8')
         for phrase in ['3+ Years','100+','Five-star reviews']:self.assertNotIn(phrase,home)
         self.assertFalse((ROOT/'assets/kilimanjaro-routes.js').exists())

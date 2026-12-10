@@ -14,6 +14,10 @@ try {
     $created = create_payment_request($db,$data,'test');
     $request = find_payment($db,$created['token'],'test');
     check((int)$request['amount']===109950, 'Approved amount is stored as integer cents');
+    foreach (['Marangu 5-Day','Marangu 6-Day'] as $route) {
+        $marangu = create_payment_request($db,array_replace($data,['route'=>$route]),'test');
+        check(find_payment($db,$marangu['token'],'test')['route']===$route, 'Marangu itinerary supports checkout');
+    }
     check(!str_contains(json_encode(public_payment($request)), $created['token']), 'Payment code is not returned in booking details');
     foreach (['live','invalid'] as $mode) {
         try { find_payment($db,$created['token'],$mode); throw new RuntimeException('Mode access allowed'); }

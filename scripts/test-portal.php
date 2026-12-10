@@ -11,6 +11,21 @@ try {
  try{portal_booking($db,'booking-a',$b);throw new LogicException('Another customer can read this booking.');}catch(InvalidArgumentException $expected){}
  file_put_contents($dir.'/portal.json',json_encode(['owners'=>[$b['email']]]));portal_check(portal_admin($b),'Only configured verified-email owners get team access.');portal_check(!portal_admin($a),'Customers cannot make themselves owners.');
  portal_check(portal_booking($db,'booking-a',$b)['owner']===$a['id'],'Owners can review customer bookings.');
+ $future=gmdate('Y-m-d',time()+30*86400);
+ portal_check(portal_start_date('',true)==='' && portal_start_date($future,true)===$future,'Flexible dates accept a blank date or a valid preferred date.');
+ foreach(['',gmdate('Y-m-d',time()-86400),gmdate('Y-m-d',time()+4*365*86400),'2099-02-31',[]] as $invalidDate){
+  try{portal_start_date($invalidDate);throw new LogicException('Invalid start date accepted.');}catch(InvalidArgumentException $expected){}
+ }
+ $kili=quote_expedition(['option_id'=>'marangu-6','travelers'=>2]);
+ $q=$db->prepare('INSERT INTO bookings(id,reference,owner,quote,start_date,created) VALUES (?,?,?,?,?,?)');
+ $q->execute(['booking-flex','OG-TEST-FLEX',$b['id'],json_encode($kili),'',time()]);
+ $flex=portal_booking($db,'booking-flex',$b);
+ try{portal_confirm_dates($db,$flex,'');throw new LogicException('A trip without an agreed date could be confirmed.');}catch(InvalidArgumentException $expected){}
+ portal_check(portal_booking($db,'booking-flex',$b)['status']==='requested','A flexible request with no confirmed date stays pending.');
+ portal_confirm_dates($db,$flex,$future);
+ $confirmed=portal_booking($db,'booking-flex',$b);
+ portal_check($confirmed['start_date']===$future && $confirmed['status']==='confirmed','Confirming a flexible request stores the agreed date.');
+ $db->exec('DELETE FROM bookings WHERE id="booking-flex"');
  portal_profile($db,$a,['name'=>'  Mountain Guest  ','email'=>'attacker@example.com','id'=>$b['id']]);
  $customer=$db->query('SELECT * FROM customers WHERE id="customer-a"')->fetch(PDO::FETCH_ASSOC);
  portal_check($customer['name']==='Mountain Guest' && $customer['email']===$a['email'],'Profile updates cannot change the verified email or another customer.');
@@ -32,5 +47,5 @@ try {
  portal_check(portal_details($db,$removed,'test')['balance']===29950,'Removing a trip preserves payments and refund records.');
  portal_remove_booking($db,$removed,$a,true);portal_check(portal_booking($db,'booking-a',$a)['status']==='confirmed','Restoring a confirmed trip preserves its confirmation.');
  file_put_contents($dir.'/portal.json',json_encode(['owners'=>[]]));portal_check(count(portal_bookings($db,$b,true))===0,'Removed-trip listing never bypasses customer isolation.');
- echo "Customer isolation, profile updates, removal/restoration, owner access, and balance tests passed.\n";
+ echo "Customer isolation, profile updates, removal/restoration, owner access, flexible dates, and balance tests passed.\n";
 } finally {$q=null;$db=null;foreach(glob($dir.'/*') as $f)unlink($f);rmdir($dir);}

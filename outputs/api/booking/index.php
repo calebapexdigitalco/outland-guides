@@ -42,8 +42,8 @@ try {
  if($action==='profile') {portal_profile($db,$user,$data);answer(200,['saved'=>true]);}
  if($action==='quote') answer(200,['quote'=>quote_expedition($data)]);
  if($action==='create') {
-  portal_limit($db,'booking:'.$user['id'],12,3600);$quote=quote_expedition($data);$date=$data['start_date']??'';
-  $parsed=DateTimeImmutable::createFromFormat('!Y-m-d',$date);if(!$parsed||$parsed->format('Y-m-d')!==$date||$date<gmdate('Y-m-d')||$date>gmdate('Y-m-d',time()+3*365*86400)) throw new InvalidArgumentException('Choose a valid future start date within three years.');
+  portal_limit($db,'booking:'.$user['id'],12,3600);$quote=quote_expedition($data);
+  $date=portal_start_date($data['start_date']??'',expedition_catalog()[$quote['option_id']]['kind']==='mountain');
   $name=trim($data['name']??'');if(mb_strlen($name)<2||mb_strlen($name)>100) throw new InvalidArgumentException('Enter your full name.');
   $id=bin2hex(random_bytes(16));$reference='OG-'.gmdate('Y').'-'.strtoupper(bin2hex(random_bytes(4)));
   $q=$db->prepare('INSERT INTO bookings(id,reference,owner,quote,start_date,created) VALUES (?,?,?,?,?,?)');$q->execute([$id,$reference,$user['id'],json_encode($quote),$date,time()]);
@@ -63,7 +63,7 @@ try {
  }
  if($action==='confirm') {
   if(!portal_admin($user)) answer(403,['error'=>'Owner access required.']);
-  $q=$db->prepare('UPDATE bookings SET status="confirmed" WHERE id=? AND status="requested" AND removed_at=0');$q->execute([$booking['id']]);if(!$q->rowCount()) throw new InvalidArgumentException('This request is no longer awaiting confirmation.');answer(200,['confirmed'=>true]);
+  portal_confirm_dates($db,$booking,$data['start_date']??'');answer(200,['confirmed'=>true]);
  }
  if($action==='verify-payment') {
   $q=$db->prepare('SELECT * FROM requests WHERE reference=? AND mode=? AND session_id=?');$q->execute([$booking['reference'],$mode,$data['session_id']??'']);$r=$q->fetch(PDO::FETCH_ASSOC);

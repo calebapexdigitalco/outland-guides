@@ -36,6 +36,21 @@ function portal_booking(PDO $db,string $id,array $user): array {
     if(!$b || ($b['owner']!==$user['id']&&!portal_admin($user))) throw new InvalidArgumentException('Booking not found.');
     return $b;
 }
+function portal_start_date(mixed $date,bool $optional=false): string {
+    if($optional && $date==='') return '';
+    if(is_string($date) && preg_match('/^\d{4}-\d{2}-\d{2}$/D',$date)) {
+        $parsed=DateTimeImmutable::createFromFormat('!Y-m-d',$date);
+        $now=time();
+        if($parsed && $parsed->format('Y-m-d')===$date && $date>=gmdate('Y-m-d',$now) && $date<=gmdate('Y-m-d',$now+3*365*86400)) return $date;
+    }
+    throw new InvalidArgumentException('Choose a valid start date within the next three years.');
+}
+function portal_confirm_dates(PDO $db,array $booking,mixed $requestedStartDate): void {
+    $date=$booking['start_date']!==''?$booking['start_date']:portal_start_date($requestedStartDate);
+    $q=$db->prepare('UPDATE bookings SET start_date=?,status="confirmed" WHERE id=? AND status="requested" AND removed_at=0');
+    $q->execute([$date,$booking['id']]);
+    if(!$q->rowCount()) throw new InvalidArgumentException('This request is no longer awaiting confirmation.');
+}
 function portal_profile(PDO $db,array $user,array $input): void {
     $name=$input['name']??null;
     if(!is_string($name)||mb_strlen(trim($name))<2||mb_strlen(trim($name))>100) throw new InvalidArgumentException('Enter a name between 2 and 100 characters.');

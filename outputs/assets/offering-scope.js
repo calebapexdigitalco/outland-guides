@@ -76,7 +76,7 @@
   function loadKilimanjaroMobileSupport(){
     if(!/\/(kilimanjaro|safari|volcan-de-fuego)(?:\.html)?\/?$/.test(location.pathname))return;
     if(!document.querySelector('link[href="/assets/kilimanjaro-mobile-tabs.css?v=launch-20261109"]')){const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/kilimanjaro-mobile-tabs.css?v=launch-20261109';document.head.append(style)}
-    if(!document.querySelector('script[src="/assets/kilimanjaro-mobile-tabs.js?v=launch-20261109"]')){const script=document.createElement('script');script.src='/assets/kilimanjaro-mobile-tabs.js?v=launch-20261109';document.body.append(script)}
+    if(!document.querySelector('script[src="/assets/kilimanjaro-mobile-tabs.js?v=kili-page-2"]')){const script=document.createElement('script');script.src='/assets/kilimanjaro-mobile-tabs.js?v=kili-page-2';document.body.append(script)}
   }
   function loadSharedInquiry(){
     if(document.querySelector('script[src="/assets/shared-inquiry.js?v=group-inquiry-20261113"]'))return;

@@ -98,7 +98,7 @@ function webhook_verified(string $body, string $signature, string $secret, ?int 
 function create_payment_request(PDO $db, array $data, string $mode): array {
     $expeditions = ['Mount Kilimanjaro', 'Wildlife Safari', 'Volcán de Fuego', 'Mount Kilimanjaro + Wildlife Safari Add-On', 'Custom / Private Expedition'];
     $types = ['Deposit', 'Remaining balance', 'Full payment'];
-    $routes = ['', 'Machame 6-Day', 'Machame 7-Day', 'Lemosho 6-Day', 'Lemosho 7-Day', 'Shared five-person cabin', 'Private two-person cabin', '3-Day Ngorongoro Safari', '4-Day Serengeti Safari'];
+    $routes = ['', 'Machame 6-Day', 'Machame 7-Day', 'Lemosho 6-Day', 'Lemosho 7-Day', 'Marangu 5-Day', 'Marangu 6-Day', 'Shared five-person cabin', 'Private two-person cabin', '3-Day Ngorongoro Safari', '4-Day Serengeti Safari'];
     if (!in_array($data['expedition'] ?? '', $expeditions, true)
         || !in_array($data['payment_type'] ?? '', $types, true)
         || !in_array($data['route'] ?? '', $routes, true)
