@@ -1,0 +1,54 @@
+.kili-photo-set {
+  display:grid;
+  gap:1rem;
+  margin-block:2rem;
+}
+
+.kili-photo-set--pair {
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+}
+
+.kili-field-photo {
+  margin:0;
+  overflow:hidden;
+  border:1px solid rgba(253,253,253,.12);
+  border-radius:.85rem;
+  background:#242420;
+}
+
+.kili-field-photo img {
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:16 / 9;
+  object-fit:cover;
+  object-position:50% 42%;
+}
+
+.kili-field-photo figcaption {
+  padding:.85rem 1rem;
+  color:rgba(253,253,253,.76);
+  font-size:.875rem;
+  line-height:1.5;
+}
+
+.kili-gallery-thumb {
+  position:relative;
+  aspect-ratio:1;
+  overflow:hidden;
+  background:#21211e;
+}
+
+.kili-gallery-thumb img {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:50% 42%;
+}
+
+@media(max-width:639px) {
+  .kili-photo-set--pair { grid-template-columns:1fr; }
+  .kili-field-photo img { aspect-ratio:4 / 3; }
+}

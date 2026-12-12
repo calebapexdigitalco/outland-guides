@@ -1,3 +1,38 @@
+/* Kilimanjaro field-photo display. */
+const kiliFieldPhotos = window.OutlandKiliPhotos || [];
+
+function kiliFeaturedSrcset(photo) {
+  return photo.thumb+' 480w, '+photo.src.replace('-large.webp','-detail.webp')+' 960w';
+}
+
+function kiliPhotoAttributes(photo, sizes, detail = false) {
+  if (!photo.thumb) return window.OutlandImages.attributes(photo.src, sizes);
+  const responsive = detail ? ' srcset="'+kiliFeaturedSrcset(photo)+'" sizes="'+sizes+'"' : '';
+  return 'src="'+photo.thumb+'"'+responsive+
+    ' width="'+photo.width+'" height="'+photo.height+'" loading="lazy" decoding="async"';
+}
+
+function addKiliFieldPhotos() {
+  const placements = [
+    {target:'.route-intro', panel:'itinerary', ids:[44,60]},
+    {target:'.grid', panel:'training', ids:[48]},
+    {target:'.grid', panel:'gear', ids:[8,54]},
+    {target:'.route-intro', panel:'planning', ids:[32,30]},
+  ];
+  placements.forEach(({target,panel,ids})=>{
+    const section=document.querySelector('[data-panel="'+panel+'"]');
+    if(!section)return;
+    const selection=ids.map(id=>kiliFieldPhotos.find(photo=>photo.id===id)).filter(Boolean);
+    if(!selection.length)return;
+    const sizes=selection.length>1?'(min-width: 1280px) 600px, (min-width: 640px) 47vw, 100vw':'(min-width: 1280px) 1200px, 100vw';
+    const photos=selection.map(photo=>`<figure class="kili-field-photo"><img ${kiliPhotoAttributes(photo,sizes,true)} alt="${photo.caption}"><figcaption>${photo.title}</figcaption></figure>`).join('');
+    const markup=`<div class="kili-photo-set ${selection.length>1?'kili-photo-set--pair':''}">${photos}</div>`;
+    const lead=section.querySelector(target);
+    if(lead)lead.insertAdjacentHTML('afterend',markup);
+    else section.insertAdjacentHTML('beforeend',markup);
+  });
+}
+
 (function(){
   const mToFt=m=>Math.round(m*3.28084);
   const routes=[
@@ -53,10 +88,11 @@
   function addOverviewSlideshow(){
     const overview=document.querySelector('[data-panel="overview"]');
     if(!overview||overview.querySelector('#overview-gallery-preview'))return;
-    const slides=[['/assets/kili-gallery-karanga.png','Karanga Camp','A pause before the final push.'],['/assets/kili-gallery-little-meru-sunrise.png','First light','The mountain starts early.'],['/assets/kili-gallery-uhuru.png','Uhuru Peak','19,341 ft / 5,895 m.'],['/assets/kili-gallery-camp.png','Camp rhythm','A warm meal and a steady team.']];
-    overview.insertAdjacentHTML('beforeend',`<section id="overview-gallery-preview" class="mt-14 border-t border-white/10 pt-12"><div class="flex flex-wrap items-end justify-between gap-5"><div><h3 class="mt-3 font-display text-3xl font-black uppercase tracking-[-.04em] text-white sm:text-4xl">See what your future holds</h3></div><button type="button" data-open-gallery class="rounded-full border border-summit px-5 py-3 text-xs font-black uppercase tracking-[.12em] text-summit transition hover:bg-summit hover:text-white">Open full gallery</button></div><div class="mt-7 overflow-hidden rounded-2xl border border-white/10 bg-white/[.03]"><div class="grid md:grid-cols-[1.25fr_.75fr]"><div class="relative aspect-[16/10] overflow-hidden bg-black"><img data-overview-slide-image ${window.OutlandImages.attributes(slides[0][0],"(min-width: 768px) 700px, 100vw")} alt="${slides[0][1]} on a Kilimanjaro expedition" class="h-full w-full object-cover transition duration-500"/><div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-6"><p data-overview-slide-title class="font-display text-3xl font-black uppercase tracking-[-.04em] text-white">${slides[0][1]}</p><p data-overview-slide-caption class="mt-1 text-sm text-white/70">${slides[0][2]}</p></div></div><div class="flex flex-col justify-center gap-6 p-6"><div class="grid grid-cols-4 gap-2">${slides.map(([src,title],index)=>`<button type="button" class="overview-slide-thumb ${index===0?'ring-2 ring-summit':''} aspect-square overflow-hidden rounded-md border border-white/10" data-slide="${index}" aria-label="Show ${title}"><img ${window.OutlandImages.attributes(src,"100px")} alt="" class="h-full w-full object-cover"/></button>`).join('')}</div><div class="flex gap-3"><button type="button" data-overview-prev class="grid h-10 w-10 place-items-center rounded-full border border-white/20 text-lg text-white transition hover:border-summit hover:text-summit" aria-label="Previous photo">←</button><button type="button" data-overview-next class="grid h-10 w-10 place-items-center rounded-full border border-white/20 text-lg text-white transition hover:border-summit hover:text-summit" aria-label="Next photo">→</button></div></div></div></div></section>`);
+    const slides=[26, 6, 60, 42].map(id=>kiliFieldPhotos.find(photo=>photo.id===id)).filter(Boolean);
+    if(!slides.length)return;
+    overview.insertAdjacentHTML('beforeend',`<section id="overview-gallery-preview" class="mt-14 border-t border-white/10 pt-12"><div class="flex flex-wrap items-end justify-between gap-5"><div><h3 class="mt-3 font-display text-3xl font-black uppercase tracking-[-.04em] text-white sm:text-4xl">See what your future holds</h3></div><button type="button" data-open-gallery class="rounded-full border border-summit px-5 py-3 text-xs font-black uppercase tracking-[.12em] text-summit transition hover:bg-summit hover:text-white">Open full gallery</button></div><div class="mt-7 overflow-hidden rounded-2xl border border-white/10 bg-white/[.03]"><div class="grid md:grid-cols-[1.25fr_.75fr]"><div class="relative aspect-[16/10] overflow-hidden bg-black"><img data-overview-slide-image ${kiliPhotoAttributes(slides[0],"(min-width: 768px) 740px, 100vw",true)} alt="${slides[0].caption}" class="h-full w-full object-cover transition duration-500"/><div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-6"><p data-overview-slide-title class="font-display text-3xl font-black uppercase tracking-[-.04em] text-white">${slides[0].title}</p><p data-overview-slide-caption class="mt-1 text-sm text-white/70">${slides[0].caption}</p></div></div><div class="flex flex-col justify-center gap-6 p-6"><div class="grid grid-cols-4 gap-2">${slides.map((photo,index)=>`<button type="button" class="overview-slide-thumb ${index===0?'ring-2 ring-summit':''} aspect-square overflow-hidden rounded-md border border-white/10" data-slide="${index}" aria-label="Show ${photo.title}"><img ${kiliPhotoAttributes(photo,"100px")} alt="" class="h-full w-full object-cover"/></button>`).join('')}</div><div class="flex gap-3"><button type="button" data-overview-prev class="grid h-10 w-10 place-items-center rounded-full border border-white/20 text-lg text-white transition hover:border-summit hover:text-summit" aria-label="Previous photo">←</button><button type="button" data-overview-next class="grid h-10 w-10 place-items-center rounded-full border border-white/20 text-lg text-white transition hover:border-summit hover:text-summit" aria-label="Next photo">→</button></div></div></div></div></section>`);
     let index=0;const image=overview.querySelector('[data-overview-slide-image]'),title=overview.querySelector('[data-overview-slide-title]'),caption=overview.querySelector('[data-overview-slide-caption]'),thumbs=[...overview.querySelectorAll('.overview-slide-thumb')];
-    const setSlide=next=>{index=(next+slides.length)%slides.length;const [src,name,detail]=slides[index];window.OutlandImages.set(image,src,"(min-width: 768px) 700px, 100vw");image.alt=name+' on a Kilimanjaro expedition';title.textContent=name;caption.textContent=detail;thumbs.forEach((thumb,i)=>thumb.classList.toggle('ring-2',i===index));thumbs.forEach((thumb,i)=>thumb.classList.toggle('ring-summit',i===index))};
+    const setSlide=next=>{index=(next+slides.length)%slides.length;const photo=slides[index];image.srcset=kiliFeaturedSrcset(photo);image.src=photo.thumb;image.width=photo.width;image.height=photo.height;image.alt=photo.caption;title.textContent=photo.title;caption.textContent=photo.caption;thumbs.forEach((thumb,i)=>thumb.classList.toggle('ring-2',i===index));thumbs.forEach((thumb,i)=>thumb.classList.toggle('ring-summit',i===index))};
     thumbs.forEach((thumb,i)=>thumb.addEventListener('click',()=>setSlide(i)));overview.querySelector('[data-overview-prev]').addEventListener('click',()=>setSlide(index-1));overview.querySelector('[data-overview-next]').addEventListener('click',()=>setSlide(index+1));overview.querySelector('[data-open-gallery]').addEventListener('click',()=>document.querySelector('[data-tab="gallery"]')?.click());
   }
   function updatePricing(){
@@ -92,12 +128,13 @@
       note.textContent=gearNote;
       gear.prepend(note);
     }
+    addKiliFieldPhotos();
   });
 })();
 
 /* Kilimanjaro photo gallery */
 (function(){
-  const photos=[
+  const earlierPhotos=[
     ['/assets/kili-gallery-karanga.png','Karanga Camp','Alpine desert · a pause before the final push'],
     ['/assets/kili-gallery-little-meru-sunrise.png','Little Meru','First light above the clouds'],
     ['/assets/kili-gallery-hikers.png','On the trail','Mountain rhythm starts well below the summit'],
@@ -105,8 +142,14 @@
     ['/assets/kili-gallery-little-meru-group.png','Little Meru team','Shared effort, local leadership'],
     ['/assets/kili-gallery-little-meru-family.png','Little Meru','The long way up'],
     ['/assets/kili-gallery-camp.png','Camp life','A good meal matters at altitude']
-  ];
-  function galleryMarkup(){return `<div class="mx-auto max-w-6xl"><div class="border-b border-white/10 pb-10 text-center"><p class="text-xs font-black uppercase tracking-[.2em] text-summit">Kilimanjaro gallery</p><h2 class="mt-4 font-display text-4xl font-black uppercase leading-none tracking-[-.04em] text-white sm:text-6xl">The mountain as it really is</h2></div><section class="mt-12 overflow-hidden rounded-2xl border border-summit/45 bg-slatepeak/30 shadow-ember"><div class="grid lg:grid-cols-[.86fr_1.14fr]"><div class="min-h-[380px] overflow-hidden bg-black"><img ${window.OutlandImages.attributes("/assets/kili-guide-renga.png")} alt="Renga, Outland Guides local Kilimanjaro guide" class="h-full w-full object-cover object-center transition duration-500 hover:grayscale"/></div><div class="flex flex-col justify-center p-7 sm:p-10"><p class="text-xs font-black uppercase tracking-[.2em] text-summit">Your local Kilimanjaro guide</p><h3 class="mt-4 font-display text-4xl font-black uppercase tracking-[-.04em] text-white sm:text-5xl">Meet Renga.</h3><p class="mt-5 max-w-xl text-base leading-relaxed text-white/75">Renga is the leader of the local team that brings expertise, mountain judgment, camp rhythm, and day-to-day care to your climb. Renga speaks fluent English and has been guiding in Tanzania for over 10 years. Coming from a family of guides, Renga understands what it takes to successfully summit Kilimanjaro.</p></div></div></section><section class="mt-16"><div class="flex flex-wrap items-end justify-between gap-4"><div><p class="text-xs font-black uppercase tracking-[.2em] text-summit">On the mountain</p><h3 class="mt-3 font-display text-3xl font-black uppercase tracking-[-.04em] text-white sm:text-4xl">From trailhead to summit.</h3></div><p class="max-w-sm text-sm leading-relaxed text-white/55">Tap any image for a closer look.</p></div><div class="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">${photos.map(([src,title,caption])=>`<button type="button" class="kili-gallery-card group overflow-hidden rounded-xl border border-white/10 bg-white/[.03] text-left transition hover:-translate-y-1 hover:border-summit/70" data-gallery-src="${src}" data-gallery-title="${title}" data-gallery-caption="${caption}"><div class="aspect-[4/5] overflow-hidden bg-black"><img ${window.OutlandImages.attributes(src)} alt="${title}: ${caption}" class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04] group-hover:contrast-110"/></div><div class="p-5"><p class="font-black text-white">${title}</p><p class="mt-2 text-sm leading-relaxed text-white/60">${caption}</p></div></button>`).join('')}</div></section></div><div id="kili-gallery-lightbox" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/90 p-5" role="dialog" aria-modal="true" aria-label="Gallery image"><button type="button" data-gallery-close class="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full border border-white/25 text-xl text-white transition hover:border-summit hover:text-summit" aria-label="Close image">×</button><figure class="max-h-full max-w-5xl"><img data-gallery-image src="" alt="" class="max-h-[82vh] w-auto max-w-full rounded-lg object-contain"/><figcaption data-gallery-caption class="pt-4 text-center text-sm text-white/75"></figcaption></figure></div>`}
+  ].map(([src,title,caption])=>({src,title,caption}));
+  const photos=[...kiliFieldPhotos];
+  earlierPhotos.forEach((photo,index)=>photos.splice(Math.min(photos.length,5+index*8),0,photo));
+  const pageSize=15;
+  function photoCard({src,title,caption,...rendition}){
+    return `<button type="button" class="kili-gallery-card group overflow-hidden rounded-xl border border-white/10 bg-white/[.03] text-left transition hover:-translate-y-1 hover:border-summit/70" data-gallery-src="${src}" data-gallery-title="${title}" data-gallery-caption="${caption}"><div class="kili-gallery-thumb"><img ${kiliPhotoAttributes({src,...rendition},"(min-width: 1280px) 365px, (min-width: 640px) 48vw, 100vw")} alt="${caption}"></div><div class="p-5"><p class="font-black text-white">${title}</p><p class="mt-2 text-sm leading-relaxed text-white/70">${caption}</p></div></button>`;
+  }
+  function galleryMarkup(){return `<div class="mx-auto max-w-6xl"><div class="border-b border-white/10 pb-10 text-center"><p class="text-xs font-black uppercase tracking-[.2em] text-summit">Kilimanjaro gallery</p><h2 class="mt-4 font-display text-4xl font-black uppercase leading-none tracking-[-.04em] text-white sm:text-6xl">The mountain as it really is</h2></div><section class="mt-12 overflow-hidden rounded-2xl border border-summit/45 bg-slatepeak/30 shadow-ember"><div class="grid lg:grid-cols-[.86fr_1.14fr]"><div class="min-h-[380px] overflow-hidden bg-black"><img ${window.OutlandImages.attributes("/assets/kili-guide-renga.png")} alt="Renga, Outland Guides local Kilimanjaro guide" class="h-full w-full object-cover object-center transition duration-500 hover:grayscale"/></div><div class="flex flex-col justify-center p-7 sm:p-10"><p class="text-xs font-black uppercase tracking-[.2em] text-summit">Your local Kilimanjaro guide</p><h3 class="mt-4 font-display text-4xl font-black uppercase tracking-[-.04em] text-white sm:text-5xl">Meet Renga.</h3><p class="mt-5 max-w-xl text-base leading-relaxed text-white/75">Renga is the leader of the local team that brings expertise, mountain judgment, camp rhythm, and day-to-day care to your climb. Renga speaks fluent English and has been guiding in Tanzania for over 10 years. Coming from a family of guides, Renga understands what it takes to successfully summit Kilimanjaro.</p></div></div></section><section class="mt-16"><div class="flex flex-wrap items-end justify-between gap-4"><div><p class="text-xs font-black uppercase tracking-[.2em] text-summit">On the mountain</p><h3 class="mt-3 font-display text-3xl font-black uppercase tracking-[-.04em] text-white sm:text-4xl">From trailhead to summit.</h3></div><p class="max-w-sm text-sm leading-relaxed text-white/55">Tap any image for a closer look.</p></div><div data-gallery-grid class="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3"></div><div class="mt-8 text-center"><button type="button" data-gallery-more class="rounded-full border border-summit px-6 py-3 text-sm font-bold text-white hover:bg-summit">Show more photos</button><p data-gallery-status class="mt-3 text-sm text-white/65" role="status"></p></div></section></div><div id="kili-gallery-lightbox" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/90 p-5" role="dialog" aria-modal="true" aria-label="Gallery image"><button type="button" data-gallery-close class="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full border border-white/25 text-xl text-white transition hover:border-summit hover:text-summit" aria-label="Close image">×</button><figure class="max-h-full max-w-5xl"><img data-gallery-image alt="" class="max-h-[82vh] w-auto max-w-full rounded-lg object-contain"/><figcaption data-gallery-caption class="pt-4 text-center text-sm text-white/75"></figcaption></figure></div>`}
   function openGallery(){
     const originalTabs=[...document.querySelectorAll('[data-tab]')];
     const originalPanels=[...document.querySelectorAll('[data-panel]')];
@@ -121,8 +164,53 @@
     originalTabs.forEach(originalTab=>originalTab.addEventListener('click',()=>{tab.setAttribute('aria-selected','false');panel.classList.add('hidden');panel.classList.remove('panel')}));
     tab.addEventListener('click',()=>{[...document.querySelectorAll('[data-tab]')].forEach(t=>t.setAttribute('aria-selected','false'));[...document.querySelectorAll('[data-panel]')].forEach(p=>{p.classList.add('hidden');p.classList.remove('panel')});tab.setAttribute('aria-selected','true');panel.classList.remove('hidden');panel.classList.add('panel');window.scrollTo({top:tabList.offsetTop-80,behavior:'smooth'});window.lucide?.createIcons()});
     const lightbox=panel.querySelector('#kili-gallery-lightbox');document.body.appendChild(lightbox);const image=lightbox.querySelector('[data-gallery-image]');const caption=lightbox.querySelector('[data-gallery-caption]');
-    panel.querySelectorAll('[data-gallery-src]').forEach(card=>card.addEventListener('click',()=>{image.src=card.dataset.gallerySrc;image.alt=card.dataset.galleryTitle;caption.textContent=card.dataset.galleryTitle+' · '+card.dataset.galleryCaption;lightbox.classList.remove('hidden');lightbox.classList.add('flex');document.body.classList.add('overflow-hidden')}));
-    const close=()=>{lightbox.classList.add('hidden');lightbox.classList.remove('flex');document.body.classList.remove('overflow-hidden')};lightbox.querySelector('[data-gallery-close]').addEventListener('click',close);lightbox.addEventListener('click',event=>{if(event.target===lightbox)close()});document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!lightbox.classList.contains('hidden'))close()});
+    const grid=panel.querySelector('[data-gallery-grid]');
+    const more=panel.querySelector('[data-gallery-more]');
+    const status=panel.querySelector('[data-gallery-status]');
+    let shown=0;
+    function showMore(focusNew=false){
+      const previous=shown;
+      const batch=photos.slice(shown,shown+pageSize);
+      grid.insertAdjacentHTML('beforeend',batch.map(photoCard).join(''));
+      shown+=batch.length;
+      more.hidden=shown>=photos.length;
+      status.textContent=`Showing ${shown} of ${photos.length} photos`;
+      if(focusNew)grid.children[previous]?.focus();
+    }
+    showMore();
+    more.addEventListener('click',()=>showMore(true));
+
+    let activePhoto;
+    const closeButton=lightbox.querySelector('[data-gallery-close]');
+    grid.addEventListener('click',event=>{
+      const card=event.target.closest('[data-gallery-src]');
+      if(!card)return;
+      activePhoto=card;
+      image.src=card.dataset.gallerySrc;
+      image.alt=card.dataset.galleryCaption;
+      caption.textContent=card.dataset.galleryTitle+' · '+card.dataset.galleryCaption;
+      lightbox.classList.remove('hidden');
+      lightbox.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+      closeButton.focus({preventScroll:true});
+    });
+    const close=()=>{
+      lightbox.classList.add('hidden');
+      lightbox.classList.remove('flex');
+      document.body.classList.remove('overflow-hidden');
+      activePhoto?.focus({preventScroll:true});
+    };
+    closeButton.addEventListener('click',close);
+    lightbox.addEventListener('click',event=>{if(event.target===lightbox)close()});
+    lightbox.addEventListener('keydown',event=>{
+      if(event.key==='Escape')close();
+      if(event.key==='Tab'){event.preventDefault();closeButton.focus();}
+    });
+    function openFromHash(){
+      if(location.hash==='#trip-panel-gallery')tab.click();
+    }
+    openFromHash();
+    window.addEventListener('hashchange',openFromHash);
   }
   document.addEventListener('DOMContentLoaded',openGallery);
 })();
