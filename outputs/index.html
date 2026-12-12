@@ -39,6 +39,20 @@
     #hero .hero-copy > p { margin-left: auto; margin-right: auto; }
     #hero .hero-actions { justify-content: center; margin-left: auto; margin-right: auto; }
     #hero .hero-subtitle { display: inline-block; max-width: 49rem; border-inline: 1px solid rgba(253,253,253,.34); background: rgba(26,26,26,.76); padding: .65rem 1rem; }
+    @media (min-width: 1024px) {
+      #hero { min-height: clamp(46rem, 63vw, 51.25rem); }
+      #hero .hero-video {
+        top: 6rem;
+        height: calc(100% - 6rem);
+        object-position: 65% top;
+        opacity: .95;
+      }
+      #hero .hero-shade {
+        background: linear-gradient(180deg, rgba(11,15,23,.1) 13%, rgba(11,15,23,.18) 37%, rgba(11,15,23,.72) 67%, #1A1A1A 100%);
+      }
+      #hero .hero-content { padding-bottom: 5rem; }
+      #hero h1 { text-shadow: 0 2px 16px rgba(11,15,23,.46); }
+    }
     [class~="bg-[#101722]"] { background-color: #34342D !important; }
     [class~="bg-[#151d29]"] { background-color: #44443D !important; }
     [class~="bg-[#070a0f]"] { background-color: #10100E !important; }
@@ -151,9 +165,9 @@
 
   <main id="top">
     <section id="hero" class="grain relative isolate flex min-h-[760px] items-end overflow-hidden bg-obsidian pt-24 sm:min-h-[820px]">
-      <video autoplay muted loop playsinline poster="/assets/kilimanjaro-expedition.png" preload="auto" class="absolute inset-0 -z-20 h-full w-full object-cover opacity-80"><source src="/assets/outland-hero.mp4" type="video/mp4" /></video>
-      <div class="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(11,15,23,.95)_0%,rgba(11,15,23,.55)_48%,rgba(11,15,23,.2)_100%),linear-gradient(0deg,rgba(11,15,23,.98)_0%,transparent_58%)]"></div>
-      <div class="mx-auto w-full max-w-7xl px-5 pb-20 pt-32 lg:px-8 lg:pb-28">
+      <video autoplay muted loop playsinline poster="/assets/kilimanjaro-expedition.png" preload="auto" class="hero-video absolute inset-0 -z-20 h-full w-full object-cover opacity-80"><source src="/assets/outland-hero.mp4" type="video/mp4" /></video>
+      <div class="hero-shade absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(11,15,23,.95)_0%,rgba(11,15,23,.55)_48%,rgba(11,15,23,.2)_100%),linear-gradient(0deg,rgba(11,15,23,.98)_0%,transparent_58%)]"></div>
+      <div class="hero-content mx-auto w-full max-w-7xl px-5 pb-20 pt-32 lg:px-8">
         <div class="hero-copy max-w-4xl">
           <h1 class="font-display text-5xl font-black uppercase leading-[.9] tracking-[-.055em] text-white sm:text-7xl lg:text-[6.25rem]">Global Summits.<br /><span class="text-summit">Local Legends.</span></h1>
           <p class="hero-subtitle mt-7 max-w-2xl text-lg leading-relaxed text-white/85 sm:text-xl">Outland Guides gives you the best chance for a memorable summit. Our vetted guides are local, and 30%+ cheaper than the leading guide service.</p>
