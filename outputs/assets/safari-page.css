@@ -1,11 +1,48 @@
 /* Safari uses the expedition design system with full-width text modules. */
 @media (min-width:1024px){.safari-page .route-card{display:block}.safari-page .route-card .route-copy{max-width:none}}
+.safari-page main > section:first-child h1 {
+  font-size:clamp(1.75rem,6.7vw,4.5rem);
+  text-shadow:0 2px 12px rgba(0,0,0,.5);
+}
+
+.safari-page h1 .text-summit {
+  color:#e59662;
+}
+
+.safari-rates {
+  width:100%;
+  margin-top:1.5rem;
+  color:#fdfdfd;
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+}
+
+.safari-rates caption {
+  margin-bottom:.5rem;
+  color:rgba(253,253,253,.7);
+  font-size:.875rem;
+  text-align:left;
+}
+
+.safari-rates :is(th,td) {
+  padding:.8rem .25rem;
+  border-bottom:1px solid rgba(253,253,253,.16);
+}
+
+.safari-rates th:first-child {
+  text-align:left;
+}
+
+.safari-rates thead {
+  color:#e6a580;
+}
+
 .safari-hero-photo {
   object-position:54% 50%;
 }
 
 .safari-hero-shade {
-  background:linear-gradient(90deg,rgba(26,26,26,.86),rgba(26,26,26,.50) 42%,rgba(26,26,26,.08) 80%),
+  background:linear-gradient(90deg,rgba(26,26,26,.9),rgba(26,26,26,.62) 54%,rgba(26,26,26,.08) 86%),
              linear-gradient(0deg,rgba(26,26,26,.96),transparent 62%);
 }
 
@@ -50,12 +87,21 @@
 }
 
 @media (max-width:639px) {
+  .safari-page main > section:first-child h1 {
+    font-size:clamp(1.65rem,8.4vw,3rem);
+  }
+  .safari-page main > section:first-child {
+    padding-top:21rem;
+  }
+  .safari-rates {
+    font-size:.875rem;
+  }
   .safari-page .safari-hero-photo {
     top:5rem;
     bottom:auto;
     height:22rem;
   }
   .safari-hero-shade {
-    background:linear-gradient(180deg,rgba(26,26,26,.08) 14%,rgba(26,26,26,.18) 29%,#1a1a1a 66%);
+    background:linear-gradient(180deg,rgba(26,26,26,.08) 5rem,rgba(26,26,26,.16) 16rem,#1a1a1a 27rem);
   }
 }

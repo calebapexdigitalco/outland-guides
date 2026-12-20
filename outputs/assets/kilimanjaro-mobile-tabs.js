@@ -7,6 +7,9 @@
     const tabs = [...document.querySelectorAll('[data-tab]')];
     const panel = document.querySelector(`[data-panel="${tab.dataset.tab}"]`);
     if (!panel) return;
+    if (location.hash.startsWith('#trip-panel-') && location.hash !== '#' + panel.id) {
+      history.replaceState(history.state, '', '#' + panel.id);
+    }
     tabs.forEach(item => item.setAttribute('aria-selected', String(item === tab)));
     tabs.forEach(item => item.tabIndex = item === tab ? 0 : -1);
     panels.forEach(item => { const active = item === panel; item.hidden = !active; item.classList.toggle('hidden', !active); item.classList.toggle('panel', active); });
@@ -31,7 +34,14 @@
         panel.id='trip-panel-'+tab.dataset.tab;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',tab.id);panel.tabIndex=0;panel.hidden=!active;
       });
     };
-    synchronizeTabs();new MutationObserver(synchronizeTabs).observe(tabList,{childList:true});
+    function openLinkedPanel() {
+      if (!location.hash.startsWith('#trip-panel-')) return;
+      const panel = document.getElementById(location.hash.slice(1));
+      const tab = panel && document.getElementById(panel.getAttribute('aria-labelledby'));
+      if (tab && tabList.contains(tab)) revealTab(tab);
+    }
+    synchronizeTabs();
+    new MutationObserver(synchronizeTabs).observe(tabList, {childList: true});
     tabList.addEventListener('keydown',event=>{
       const current=event.target.closest('[data-tab]');if(!current)return;
       const items=[...tabList.querySelectorAll('[data-tab]')];let index=items.indexOf(current);
@@ -43,6 +53,8 @@
       event.preventDefault();event.stopPropagation();items[index].focus({preventScroll:true});revealTab(items[index]);
     });
     tabList.closest('section')?.classList.add('kili-tab-section');
+    window.addEventListener('hashchange', openLinkedPanel);
+    openLinkedPanel();
     const safari=/\/safari(?:\.html)?\/?$/.test(location.pathname);
     const kilimanjaro=/\/kilimanjaro(?:\.html)?\/?$/.test(location.pathname);
     if(safari||kilimanjaro){

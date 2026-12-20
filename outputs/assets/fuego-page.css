@@ -3,7 +3,7 @@
 .fuego-hero-visual img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 81%; }
 .fuego-hero-visual::after {
   position:absolute; inset:0; content:"";
-  background:linear-gradient(90deg,rgba(13,13,11,.97) 0%,rgba(13,13,11,.83) 33%,rgba(13,13,11,.32) 66%,rgba(13,13,11,.08) 100%),
+  background:linear-gradient(90deg,rgba(13,13,11,.97) 0%,rgba(13,13,11,.86) 33%,rgba(13,13,11,.58) 55%,rgba(13,13,11,.08) 82%),
              linear-gradient(0deg,rgba(13,13,11,.86),transparent 50%);
 }
 @media(max-width:639px) {
@@ -12,7 +12,9 @@
   .fuego-hero-visual::after {
     background:linear-gradient(180deg,transparent 35%,rgba(13,13,11,.15) 76%,#0d0d0b);
   }
-  .fuego-hero .fuego-hero-copy { padding-top:clamp(19rem,calc(74vw + 4rem),28rem); }
+  .fuego-hero .fuego-hero-copy { padding-top:clamp(20.5rem,calc(74vw + 5.5rem),30rem); }
+  .fuego-hero-copy h1 .text-summit { font-size:.8em; line-height:1.12; }
+  .fuego-hero-copy a.rounded-full { flex:1; padding-inline:.4rem; text-align:center; }
 }
 /* Keep the Fuego header aligned with the shared expedition navigation. */
 #site-nav{background:rgba(253,253,253,.96);border-color:rgba(68,68,61,.18)}
@@ -44,8 +46,13 @@ details summary{list-style:none}details summary::-webkit-details-marker{display:
 /* Match the established Kilimanjaro/Safari title system exactly. */
 main>section:first-of-type h1{font-family:'Arial Narrow',Inter,ui-sans-serif,sans-serif!important;font-size:3rem!important;font-weight:900!important;line-height:.88!important;letter-spacing:-.055em!important}
 [data-panel] h2{font-family:'Arial Narrow',Inter,ui-sans-serif,sans-serif!important;font-size:2.25rem!important;font-weight:900!important;line-height:1!important;letter-spacing:-.04em!important}
-@media(min-width:640px){main>section:first-of-type h1{font-size:4.5rem!important}[data-panel] h2{font-size:3.75rem!important}}
-@media(max-width:639px){main>section:first-of-type h1{font-size:3rem!important}[data-panel] h2{font-size:2.25rem!important}}
+.fuego-hero-copy h1 .text-summit { color:#e59662; }
+.fuego-hero-copy h1 { text-shadow:0 2px 12px rgba(0,0,0,.5); }
+@media(min-width:640px){main>section:first-of-type h1{font-size:min(6.7vw,4.5rem)!important}[data-panel] h2{font-size:3.75rem!important}}
+@media(max-width:639px) {
+  main > section:first-of-type h1 { font-size:clamp(2rem,11.5vw,3rem)!important; }
+  [data-panel] h2 { font-size:clamp(2rem,9.5vw,2.25rem)!important; }
+}
 .gear-category{position:relative;overflow:hidden;border:1px solid rgba(253,253,253,.12);border-radius:1rem;padding:1.5rem;background:rgba(253,253,253,.035)}
 .gear-category:before{content:'';position:absolute;inset:0 0 auto;height:3px;background:#A5592E}
 .gear-category h3{font-size:1.2rem;font-weight:900;color:#FDFDFD}

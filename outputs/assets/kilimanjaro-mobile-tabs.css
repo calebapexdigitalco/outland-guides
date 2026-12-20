@@ -27,6 +27,12 @@
   .route-day p { font-size: .86rem !important; line-height: 1.56 !important; }
 }
 
+/* Keep the selected tab visible when a visitor opens a link on a tablet. */
+@media (min-width: 640px) and (max-width: 1279px) {
+  .kili-tab-list { flex-wrap: wrap; justify-content: center; overflow: visible !important; padding: .35rem .75rem !important; gap: .2rem; }
+  .kili-tab-list .tab { padding: .8rem .72rem !important; font-size: .68rem; letter-spacing: .08em; }
+}
+
 /* Keep the booking destination prominent without changing selected-tab semantics. */
 .kili-tab-list .tab[data-tab="pricing"]{background:#A5592E!important;color:#fff!important;border:1px solid #D68456!important;border-radius:9px;box-shadow:0 0 18px #A5592E70;font-weight:900}
 .kili-tab-list .tab[data-tab="pricing"]:hover,.kili-tab-list .tab[data-tab="pricing"]:focus-visible{background:#BC6838!important;box-shadow:0 0 24px #A5592Ea0}

@@ -1,8 +1,10 @@
 from pathlib import Path
+from datetime import date
 from html.parser import HTMLParser
+from tempfile import TemporaryDirectory
 from urllib.robotparser import RobotFileParser
 from xml.etree import ElementTree
-import json,re,unittest
+import json,re,runpy,unittest
 
 ROOT=Path(__file__).resolve().parents[1]/'outputs'
 
@@ -12,6 +14,31 @@ class Tags(HTMLParser):
     def handle_starttag(self,tag,attrs):self.nodes.append((tag,dict(attrs)))
 
 class LaunchTests(unittest.TestCase):
+    def test_sitemap_refreshes_only_updated_pages(self):
+        seo = runpy.run_path(str(Path(__file__).with_name('build-seo.py')))
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root/'sitemap.xml'
+            tree = ElementTree.parse(ROOT/'sitemap.xml')
+            for node in tree.findall('.//{*}lastmod'):
+                node.text = '2025-01-01'
+            tree.write(path, encoding='utf-8')
+            seo['write_sitemap']({'kilimanjaro'}, path)
+            seo['write_sitemap'](set(), path)
+            pages = ElementTree.parse(path).findall('{*}url')
+            self.assertEqual(len(pages), 9)
+            for page in pages:
+                url = page.findtext('{*}loc')
+                expected = date.today().isoformat() if url.endswith('/kilimanjaro') else '2025-01-01'
+                self.assertEqual(page.findtext('{*}lastmod'), expected, url)
+
+    def test_llms_links_cover_public_pages_and_exclude_private_pages(self):
+        public = {node.text for node in ElementTree.parse(ROOT/'sitemap.xml').findall('.//{*}loc')}
+        text = (ROOT/'llms.txt').read_text(encoding='utf-8')
+        self.assertTrue(text.startswith('# Outland Guides\n\n> '))
+        links = {url.split('#')[0] for url in re.findall(r'\]\(([^)]+)\)', text)}
+        self.assertEqual(links, public | {'https://outlandguides.com/sitemap.xml'})
+
     def test_brand_icons_and_share_cards_are_declared_without_javascript(self):
         for page in ROOT.glob('*.html'):
             nodes=Tags(page.read_text(encoding='utf-8')).nodes

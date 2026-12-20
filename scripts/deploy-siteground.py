@@ -155,7 +155,7 @@ def main():
         except HTTPError as error:
             if error.code!=404:raise RuntimeError('An old HTML address did not return 404: '+page)
         else:raise RuntimeError('An old HTML address is still publicly served: '+page)
-    for resource in ['/robots.txt','/sitemap.xml']:
+    for resource in ['/robots.txt', '/sitemap.xml', '/llms.txt']:
         with public.open(PUBLIC_URL+resource,timeout=30) as response:
             if response.status!=200:raise RuntimeError('The crawl resource could not be verified: '+resource)
     print('Published and verified https://outlandguides.com — commit ' + release[:12])
