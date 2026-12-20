@@ -57,11 +57,11 @@
   function loadKilimanjaroMobileSupport(){
     if(!/\/(kilimanjaro|safari|volcan-de-fuego)(?:\.html)?\/?$/.test(location.pathname))return;
     if(!document.querySelector('link[href="/assets/kilimanjaro-mobile-tabs.css?v=trip-links-1"]')){const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/kilimanjaro-mobile-tabs.css?v=trip-links-1';document.head.append(style)}
-    if(!document.querySelector('script[src="/assets/kilimanjaro-mobile-tabs.js?v=trip-links-1"]')){const script=document.createElement('script');script.src='/assets/kilimanjaro-mobile-tabs.js?v=trip-links-1';document.body.append(script)}
+    if(!document.querySelector('script[src="/assets/kilimanjaro-mobile-tabs.js?v=measure-1"]')){const script=document.createElement('script');script.src='/assets/kilimanjaro-mobile-tabs.js?v=measure-1';document.body.append(script)}
   }
   function loadSharedInquiry(){
-    if(document.querySelector('script[src="/assets/shared-inquiry.js?v=group-inquiry-20261113"]'))return;
-    const script=document.createElement('script');script.src='/assets/shared-inquiry.js?v=group-inquiry-20261113';document.body.append(script);
+    if(document.querySelector('script[src="/assets/shared-inquiry.js?v=measure-1"]'))return;
+    const script=document.createElement('script');script.src='/assets/shared-inquiry.js?v=measure-1';document.body.append(script);
   }
   document.addEventListener('DOMContentLoaded',()=>{loadKilimanjaroMobileSupport();setNavigation();setFooterLogo();setFooters();setContact();wireHomeInquiry();addHomeCta();loadSharedInquiry();window.lucide?.createIcons()});
 })();

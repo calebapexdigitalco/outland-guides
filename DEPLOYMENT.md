@@ -101,6 +101,18 @@ Pricing is calculated in `outputs/api/booking/catalog.php`. The provided group t
 Paid Checkout Sessions return to `/account` with the booking reference. Stripe webhook processing records successful payments and cumulative refunds. One active booking checkout is reused; changing payment options expires the previous open session. Refunds are managed in Stripe, not from the portal. Messages are read when the booking list loads or is refreshed; this version does not send email notifications for new messages or date approvals.
 
 The older private payment-link flow remains available for previously issued links. The default public page uses the trip selector and account flow.
+## Google Analytics
+
+The Outland Guides GA4 property is 571091561 and the website stream uses G-59PSXRJV06. The shared `analytics.js` file loads the Google tag after visitors opt in on the production domain. Visitors can change their choice from Cookie settings in the footer. Keep automatic form capture, site search, history changes and outbound click collection off. The site sends canonical page URLs and a limited set of approved event fields.
+
+| Key event | When the site reports it |
+| --- | --- |
+| `generate_lead` | Formspree accepted a Contact or expedition inquiry |
+| `trip_request` | A guest saved a trip request successfully |
+| `purchase` | A guest returned to the site and the server verified a live Stripe payment. The amount represents just that installment. |
+
+Use the Expedition, Route or itinerary, Inquiry form and Payment category event dimensions in Explorations. Supporting events include `inquiry_open`, `form_start`, `click_to_call`, `email_click`, `view_pricing`, `route_finder_complete` and `begin_checkout`. Keep payment and lead totals in Stripe and Formspree as the sources of record. Visitors can decline, use a content blocker or leave before the payment return page. Refunds are not synced to Analytics.
+
 # Public URLs, search metadata, and shared policies
 
 The public site uses `/kilimanjaro`, `/safari`, `/privacy-terms`, and the other clean page addresses. HTML files remain the source backing files in Git, but deployment places them outside public_html in the site-specific private/outland-pages folder. A small allowlisted PHP controller serves the clean addresses. The exact known public HTML duplicates are removed on deployment, and explicit browser requests for `*.html` return HTTP 404 without redirects. This also prevents SiteGround static delivery from bypassing rewrite-only protections. Do not block the old HTML URLs in robots.txt, because crawlers must be able to observe their 404 response.

@@ -1,0 +1,53 @@
+#analytics-choice[hidden], [data-cookie-settings][hidden] { display: none !important; }
+#analytics-choice {
+  box-sizing: border-box;
+  position: fixed;
+  z-index: 39;
+  inset: auto 0 max(14px,env(safe-area-inset-bottom)) 0;
+  margin: auto;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  width: min(810px,calc(100% - 28px));
+  max-height: 55vh;
+  overflow: auto;
+  padding: 18px 22px;
+  border: 1px solid #d9d8ce;
+  border-radius: 16px;
+  background: #faf9f5;
+  color: #272721;
+  box-shadow: 0 6px 32px #0003;
+  font: 14px/1.45 system-ui,sans-serif;
+  color-scheme: light;
+}
+#analytics-choice strong { font-size: 16px; }
+#analytics-choice p { margin: 3px 0 0; }
+#analytics-choice a { color: #843f1c; text-decoration: underline; white-space: nowrap; }
+#analytics-choice .choice-buttons { display: flex; gap: 10px; flex-shrink: 0; }
+#analytics-choice button {
+  background: white;
+  color: #272721;
+  padding: 9px 16px;
+  border: 1px solid #918f84;
+  border-radius: 24px;
+  font: 650 14px/1.3 system-ui,sans-serif;
+  cursor: pointer;
+  min-height: 44px;
+}
+#analytics-choice [data-choice="yes"] { background: #934920; border-color: #934920; color: #fff; }
+#analytics-choice :is(button,a):focus-visible { outline: 3px solid #575747; outline-offset: 3px; }
+#analytics-choice button:hover { text-decoration: underline; }
+.policy-footer-links [data-cookie-settings] { color: inherit; font: inherit; cursor: pointer; }
+.policy-footer-links [data-cookie-settings]:hover { text-decoration: underline; }
+@media (max-width: 730px) {
+  #analytics-choice { display: block; padding: 14px 16px; font-size: 13px; width: min(470px,calc(100% - 22px)); }
+  #analytics-choice strong { font-size: 15px; }
+  #analytics-choice .choice-buttons { margin-top: 12px; }
+  #analytics-choice button { flex: 1 1 0; padding: 8px 4px; font-size: 13px; }
+}
+/* Leave space to reach the last footer links even before a visitor makes a choice. */
+body:has(#analytics-choice:not([hidden])) footer { padding-bottom: max(10rem,25vh); }
+@media (max-width: 730px) {
+  body:has(#analytics-choice:not([hidden])) footer { padding-bottom: max(15rem,32vh); }
+}

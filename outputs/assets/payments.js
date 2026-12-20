@@ -14,6 +14,11 @@
   let token = new URLSearchParams(location.hash.slice(1)).get('payment') || '';
   let configured = false, busy = false, mode = 'live';
   const params = new URLSearchParams(location.search);
+  function trackPayment(event, fields) {
+    if (mode !== 'live' || !fields) return;
+    try { window.outlandTrack?.(event, fields); }
+    catch { /* Tracking is optional and independent of the payment flow. */ }
+  }
   const money = cents => new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'}).format(cents / 100);
   const post = (path, data) => request(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
   async function request(path, options = {}) {
@@ -64,6 +69,7 @@
       const session = await post('checkout', {token});
       const target = new URL(session.url);
       if (target.protocol !== 'https:' || target.hostname !== 'checkout.stripe.com') throw Error('Invalid checkout destination. Please contact Outland Guides.');
+      trackPayment('begin_checkout', session.analytics);
       location.assign(target.href);
     } catch (error) { status.textContent = error.message; busy = false; next.disabled = false; }
   });
@@ -75,6 +81,7 @@
     heading.textContent = 'Checking your payment…'; message.textContent = 'Confirming the result directly with Stripe.';
     try {
       const result = await post('status', {token, session_id});
+      if (result.paid === true) trackPayment('purchase', result.analytics);
       heading.textContent = result.paid ? (mode === 'test' ? 'Test payment confirmed.' : 'Payment received. Thank you.') : 'Payment is not yet confirmed.';
       message.textContent = result.paid
         ? money(result.payment.amount) + ' received for ' + result.payment.reference + '.' + (mode === 'test' ? ' This was a sandbox test. No real money moved.' : ' Your payment is recorded against your booking. Contact us if you need help with your receipt or trip arrangements.')

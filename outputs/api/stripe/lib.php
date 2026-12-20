@@ -83,6 +83,30 @@ function record_paid(PDO $db, array $session, array $request): void {
     $query = $db->prepare('UPDATE requests SET paid = 1, paid_at = COALESCE(paid_at, ?), payment_intent = ? WHERE id = ?');
     $query->execute([time(), $session['payment_intent'] ?? '', $request['id']]);
 }
+// Return only approved catalog labels and the amount of this individual charge.
+// The browser decides whether analytics consent permits sending any of these fields.
+function payment_analytics(array $request, array $session, bool $purchase): ?array {
+    try {
+        if (($request['mode'] ?? '') !== 'live' || ($request['currency'] ?? '') !== 'usd'
+            || !empty($request['refunded']) || !preg_match('/^[a-f0-9]{32}$/D', $request['id'] ?? '')) return null;
+        verify_session($session, $request);
+        if ($purchase) {
+            if (($session['payment_status'] ?? '') !== 'paid') return null;
+        } elseif (($session['status'] ?? '') !== 'open' || ($session['payment_status'] ?? '') !== 'unpaid') return null;
+        $result = [
+            'expedition' => $request['expedition'], 'route' => $request['route'],
+            'payment_type' => $request['payment_type'], 'currency' => 'USD', 'value' => (int)$request['amount'] / 100,
+        ];
+        if ($purchase) {
+            // Separate deposits and balances, deduplicate reloads, never send a Stripe or booking ID.
+            $result['transaction_id'] = 'og_' . substr(hash('sha256', 'outland-ga4-v1:' . $request['id']), 0, 32);
+        }
+        return $result;
+    } catch (Throwable $ignored) {
+        // Measurement is optional and must never interfere with checkout or confirmation.
+        return null;
+    }
+}
 function webhook_verified(string $body, string $signature, string $secret, ?int $now = null): bool {
     $timestamp = null; $signatures = [];
     foreach (explode(',', $signature) as $part) {

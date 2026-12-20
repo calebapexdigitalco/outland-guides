@@ -67,7 +67,10 @@ try {
  }
  if($action==='verify-payment') {
   $q=$db->prepare('SELECT * FROM requests WHERE reference=? AND mode=? AND session_id=?');$q->execute([$booking['reference'],$mode,$data['session_id']??'']);$r=$q->fetch(PDO::FETCH_ASSOC);
-  if(!$r) throw new InvalidArgumentException('Payment not found for this booking.');$s=stripe_request($config,'checkout/sessions/'.rawurlencode($r['session_id']));record_paid($db,$s,$r);answer(200,['paid'=>$s['payment_status']==='paid']);
+  if(!$r) throw new InvalidArgumentException('Payment not found for this booking.');
+  $s=stripe_request($config,'checkout/sessions/'.rawurlencode($r['session_id']));
+  record_paid($db,$s,$r);
+  answer(200,['paid'=>$s['payment_status']==='paid','analytics'=>function_exists('payment_analytics') ? payment_analytics($r,$s,true) : null]);
  }
  if($action==='checkout') {
   if(!payments_enabled($config)) throw new InvalidArgumentException('Payments are not currently available.');
@@ -95,7 +98,8 @@ try {
   }
   $db->exec('COMMIT');session_write_close();
   $curl=curl_init('https://outlandguides.com/api/stripe/checkout');curl_setopt_array($curl,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>json_encode(['token'=>$token]),CURLOPT_HTTPHEADER=>['Content-Type: application/json','Origin: https://outlandguides.com'],CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>40]);$body=curl_exec($curl);$code=curl_getinfo($curl,CURLINFO_RESPONSE_CODE);curl_close($curl);$result=json_decode($body?:'{}',true);
-  if($code!==200) throw new InvalidArgumentException($result['error']??'Checkout could not open. Please contact Outland Guides.');answer(200,['url'=>$result['url']]);
+  if($code!==200) throw new InvalidArgumentException($result['error']??'Checkout could not open. Please contact Outland Guides.');
+  answer(200,['url'=>$result['url'],'analytics'=>$result['analytics']??null]);
  }
  answer(404,['error'=>'Not found.']);
 } catch(InvalidArgumentException|JsonException $e) {

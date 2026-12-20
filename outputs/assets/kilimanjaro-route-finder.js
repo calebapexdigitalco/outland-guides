@@ -10,7 +10,7 @@
     overview.parentElement.append(panel);
     const teaser=document.createElement('aside');teaser.className='rf-teaser';teaser.innerHTML='<div><p class="rf-kicker">Which route is for me?</p><h3>Take our quiz to find out what we recommend</h3><p>Answer a few questions about your experience and preferences and let us suggest a route with reasoning behind it. No strings attached.</p></div><button class="rf-button" type="button">Find my route →</button>';
     teaser.querySelector('button').onclick=()=>tab.click();overview.prepend(teaser);
-    const main=panel.querySelector('#rf-main');let answers={},index=0;
+    const main=panel.querySelector('#rf-main');let answers={},index=0,completed=false;
     const el=(tag,text,className)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;return node;};
     const button=(text,action,secondary=false)=>{const node=el('button',text,'rf-button'+(secondary?' rf-secondary':''));node.type='button';node.onclick=action;return node;};
     function focusQuestion(){
@@ -43,7 +43,12 @@
         tabList.querySelector('[data-tab="itinerary"]').click();requestAnimationFrame(()=>document.querySelector('[data-panel="itinerary"] .route-side a[href="#'+result.id.replace('-','')+'"]')?.click());
       },true));box.append(actions,el('p','We’ll bring your answers into the inquiry so you don’t have to start again. Review or edit that summary before sending. No booking or payment is made here.','rf-help'));
       const details=el('details',undefined,'rf-disclosure');details.append(el('summary','Review your answers'));const responses=el('dl',undefined,'rf-answers');matcher.path(answers).forEach(q=>responses.append(el('dt',q.title),el('dd',q.options.find(o=>o[0]===answers[q.id])[1])));details.append(responses);box.append(details);
-      const controls=el('div',undefined,'rf-actions');controls.append(button('← Edit answers',()=>{index=0;render();focusQuestion();},true),button('Start again',()=>{answers={};index=0;render();focusQuestion();},true));box.append(controls);main.append(box);
+      const controls=el('div',undefined,'rf-actions');controls.append(button('← Edit answers',()=>{index=0;render();focusQuestion();},true),button('Start again',()=>{answers={};index=0;completed=false;render();focusQuestion();},true));box.append(controls);main.append(box);
+      // Editing answers belongs to the same quiz. Never send the responses or review status.
+      if (!completed) {
+        completed = true;
+        try { window.outlandTrack?.('route_finder_complete', {route: result.id}); } catch {}
+      }
     }
     render();
   }

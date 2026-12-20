@@ -14,6 +14,18 @@ class Tags(HTMLParser):
     def handle_starttag(self,tag,attrs):self.nodes.append((tag,dict(attrs)))
 
 class LaunchTests(unittest.TestCase):
+    def test_analytics_consent_is_available_on_every_page(self):
+        for page in ROOT.glob('*.html'):
+            nodes = Tags(page.read_text(encoding='utf-8')).nodes
+            scripts = [a.get('src','').split('?')[0] for t,a in nodes if t=='script']
+            self.assertEqual(scripts.count('/assets/analytics.js'),1,page.name)
+            self.assertFalse(any('googletagmanager.com' in src for src in scripts),page.name)
+            self.assertEqual(sum(t=='button' and 'data-cookie-settings' in a for t,a in nodes),1,page.name)
+            self.assertLess(scripts.index('/assets/analytics.js'), scripts.index('/assets/offering-scope.js'))
+            for src in ['/assets/payments.js','/assets/portal.js']:
+                if src in scripts:
+                    self.assertLess(scripts.index('/assets/analytics.js'),scripts.index(src))
+
     def test_sitemap_refreshes_only_updated_pages(self):
         seo = runpy.run_path(str(Path(__file__).with_name('build-seo.py')))
         with TemporaryDirectory() as directory:

@@ -2,6 +2,15 @@
 (function () {
   const markup = "<div id=\"inquiry-modal\" class=\"fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"inquiry-title\"><div data-close-modal class=\"absolute inset-0 bg-black/75 backdrop-blur-sm\"></div><div class=\"drawer-enter relative max-h-[94vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/15 bg-[#111925] shadow-2xl\"><button data-close-modal class=\"absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-white/15 text-white/70 transition hover:bg-white/10 hover:text-white\" aria-label=\"Close inquiry form\"><i data-lucide=\"x\" class=\"h-5 w-5\"></i></button><div class=\"border-b border-white/10 px-6 py-7 sm:px-9\"><p class=\"text-xs font-black uppercase tracking-[.18em] text-summit\">Start your expedition</p><h2 id=\"inquiry-title\" class=\"mt-2 text-3xl font-black text-white\">Tell us where you want to go.</h2><p class=\"mt-2 text-sm text-white/60\">We’ll review your objective and send the right next step—not an automated pitch.</p></div><form id=\"inquiry-form\" class=\"grid gap-5 px-6 py-7 sm:grid-cols-2 sm:px-9\"><label class=\"text-xs font-bold uppercase tracking-wider text-white/65\">Full Name<input required name=\"name\" type=\"text\" class=\"mt-2 w-full rounded-lg border border-white/15 bg-black/20 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-summit\" placeholder=\"Your name\" /></label><label class=\"text-xs font-bold uppercase tracking-wider text-white/65\">Email Address<input required name=\"email\" type=\"email\" class=\"mt-2 w-full rounded-lg border border-white/15 bg-black/20 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-summit\" placeholder=\"you@example.com\" /></label><label class=\"text-xs font-bold uppercase tracking-wider text-white/65\">Selected Expedition<select id=\"expedition-select\" required name=\"expedition\" class=\"mt-2 w-full rounded-lg border border-white/15 bg-[#111925] px-4 py-3 text-sm text-white outline-none focus:border-summit\"><option>Mount Kilimanjaro</option><option>Volcán de Fuego</option><option>Mount Kilimanjaro + Wildlife Safari Add-On</option><option>Wildlife Safari</option><option>Custom Expedition</option><option>General Inquiry</option></select></label><label class=\"text-xs font-bold uppercase tracking-wider text-white/65\">Target Travel Window<input required name=\"window\" type=\"text\" class=\"mt-2 w-full rounded-lg border border-white/15 bg-black/20 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-summit\" placeholder=\"e.g., January–February 2027\" /></label><label class=\"sm:col-span-2 text-xs font-bold uppercase tracking-wider text-white/65\">Group Size<select id=\"inquiry-group-size\" required name=\"group_size\" class=\"mt-2 w-full rounded-lg border border-white/15 bg-[#111925] px-4 py-3 text-sm text-white outline-none focus:border-summit\"><option value=\"\">Select your group size</option><option value=\"1\">1 person</option><option value=\"2\">2 people</option><option value=\"3\">3 people</option><option value=\"4\">4 people</option><option value=\"5\">5 people</option><option value=\"6\">6 people</option><option value=\"7\">7 people</option><option value=\"8\">8 people</option><option value=\"9\">9 people</option><option value=\"10\">10 people</option><option value=\"11\">11 people</option><option value=\"12\">12 people</option><option value=\"13\">13 people</option><option value=\"14\">14 people</option><option value=\"15\">15 people</option><option value=\"16\">16 people</option><option value=\"17\">17 people</option><option value=\"18\">18 people</option><option value=\"19\">19 people</option><option value=\"20\">20 people</option><option value=\"21+\">21+ people</option><option value=\"Not sure yet\">Not sure yet</option></select></label><label class=\"sm:col-span-2 text-xs font-bold uppercase tracking-wider text-white/65\">Notes / Questions<textarea name=\"notes\" rows=\"4\" class=\"mt-2 w-full resize-none rounded-lg border border-white/15 bg-black/20 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-summit\" placeholder=\"Tell us about your trip, questions, or anything else we should know.\"></textarea></label><div class=\"sm:col-span-2 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-5 sm:flex-row sm:items-center\"><p class=\"max-w-xs text-xs leading-relaxed text-white/45\">Submitting opens a pre-addressed email to Outland Guides with your inquiry details.</p><button type=\"submit\" class=\"inline-flex items-center gap-2 rounded-full bg-summit px-6 py-3.5 text-xs font-black uppercase tracking-[.12em] text-white shadow-ember transition hover:bg-orange-700\">Send Inquiry <i data-lucide=\"send\" class=\"h-4 w-4\"></i></button></div></form></div></div>";
   const endpoint = 'https://formspree.io/f/meaawnoq';
+  // Only these fixed categories may leave the inquiry form for analytics.
+  const expeditionCodes = new Map([
+    ['Mount Kilimanjaro', 'kilimanjaro'],
+    ['Volcán de Fuego', 'fuego'],
+    ['Mount Kilimanjaro + Wildlife Safari Add-On', 'kilimanjaro_safari'],
+    ['Wildlife Safari', 'safari'],
+    ['Custom Expedition', 'custom'],
+    ['General Inquiry', 'general']
+  ]);
   let modal, previousFocus;
   function prepareForm(form) {
     form.action = endpoint;
@@ -27,11 +36,11 @@
     const button = form.querySelector('button[type="submit"]');
     const originalLabel = button.innerHTML;
     const data = new FormData(form);
-    const expedition = data.get('expedition') || data.get('interest') || 'General inquiry';
+    const expedition = data.get('expedition') || data.get('interest') || 'General Inquiry';
     data.set('expedition', expedition);
     data.set('travel_window', data.get('travel_window') || data.get('window') || 'Flexible');
     data.set('message', data.get('message') || data.get('notes') || '');
-    data.set('source_page', window.location.href);
+    data.set('source_page', window.location.origin + window.location.pathname);
     data.set('form_type', form.id === 'contact-form' ? 'Contact page' : 'Expedition inquiry');
     data.set('_subject', 'Outland Guides inquiry: ' + expedition);
     form.dataset.sending = 'true';
@@ -49,6 +58,15 @@
       }
       form.reset();
       status.textContent = 'Thanks—your inquiry has been sent. We will be in touch personally.';
+      // Only count a direct success from Formspree. Tracking must never change delivery feedback.
+      if (!response.redirected) {
+        try {
+          window.outlandTrack?.('generate_lead', {
+            form_name: form.id === 'contact-form' ? 'contact' : 'expedition_inquiry',
+            expedition: expeditionCodes.get(expedition) || 'other'
+          });
+        } catch {}
+      }
     } catch (error) {
       status.textContent = error instanceof TypeError ? 'We could not confirm delivery. Your details are still here. Please check your connection and try again, or email info@outlandguides.com.' : error.message;
     } finally {
@@ -77,6 +95,7 @@
     if (trigger.dataset.routeFinderSummary) modal.querySelector('[name="notes"]').value = trigger.dataset.routeFinderSummary;
     modal.classList.remove('hidden');
     modal.classList.add('flex');
+    try { window.outlandTrack?.('inquiry_open', {form_name: 'expedition_inquiry', expedition: expeditionCodes.get(requested)}); } catch {}
     document.body.classList.add('modal-open');
     modal.querySelector('input')?.focus({preventScroll:true});
   }

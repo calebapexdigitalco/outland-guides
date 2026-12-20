@@ -40,6 +40,29 @@ try {
     $session['payment_status']='paid'; $session['payment_intent']='pi_test_example';
     record_paid($db,$session,$request); record_paid($db,$session,$request);
     check((int)find_payment($db,$created['token'],'test')['paid']===1, 'Repeated paid confirmations are idempotent');
+    check(payment_analytics($request,$session,true)===null, 'Test payments cannot count as real purchases');
+    $live=array_replace($request,['mode'=>'live','email'=>'guest@example.test']);
+    $checkout=array_replace($session,['status'=>'open','livemode'=>true,'payment_status'=>'unpaid']);
+    $expected=['expedition'=>'Mount Kilimanjaro','route'=>'Machame 7-Day','payment_type'=>'Deposit',
+        'currency'=>'USD','value'=>1099.5];
+    check(payment_analytics($live,$checkout,false)===$expected, 'Live checkout exposes only catalog fields and its actual USD charge');
+    check(payment_analytics($live,$checkout,true)===null, 'Unpaid checkout is never a purchase');
+    $paid=array_replace($checkout,['status'=>'complete','payment_status'=>'paid']);
+    $receipt=payment_analytics($live,$paid,true);
+    $transaction=$receipt['transaction_id']??'';
+    check(preg_match('/^og_[0-9a-f]{32}$/D',$transaction)===1 && !str_contains($transaction,$live['id']), 'Transaction key is opaque');
+    check($receipt===$expected+['transaction_id'=>$transaction], 'Receipt omits guest, booking, and credential fields');
+    check($receipt===payment_analytics($live,$paid,true), 'Repeated payment verification has a stable deduplication key');
+    check(payment_analytics($live,$paid,false)===null, 'Completed purchases cannot begin another checkout');
+    foreach ([['amount_total'=>1], ['currency'=>'eur'], ['livemode'=>false], ['id'=>'different'], ['metadata'=>[]]] as $invalid) {
+        check(payment_analytics($live,array_replace($paid,$invalid),true)===null, 'A mismatched Stripe response cannot create revenue');
+    }
+    $secondId=bin2hex(random_bytes(16));
+    $secondPayment=array_replace($live,['id'=>$secondId,'payment_type'=>'Remaining balance','session_id'=>'second']);
+    $secondSession=array_replace($paid,['metadata'=>array_replace($paid['metadata'],['request_id'=>$secondId]),'id'=>'second']);
+    $balance=payment_analytics($secondPayment,$secondSession,true);
+    check($balance && $balance['transaction_id']!==$transaction, 'Separate installments have distinct transaction keys');
+    check(payment_analytics(array_replace($live,['refunded'=>50]),$paid,true)===null,'Rechecking a refunded payment cannot create new revenue');
     $body='{"id":"evt_example"}'; $now=time(); $secret='whsec_test_fixture';
     $signature=hash_hmac('sha256',$now.'.'.$body,$secret);
     check(webhook_verified($body,'t='.$now.',v1=wrong,v1='.$signature,$secret,$now), 'Valid rotating webhook signature accepted');

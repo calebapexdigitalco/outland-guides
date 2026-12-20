@@ -24,6 +24,7 @@
     @media (max-width:639px){body > main > section:first-child{padding-top:8.5rem!important;padding-bottom:3.75rem!important}body > main > section:first-child h1{font-size:clamp(2rem,9.25vw,2.4rem)!important;line-height:.94!important;letter-spacing:-.045em!important;overflow-wrap:break-word;word-break:normal}body > main > section:first-child h1 span{display:block}body > main > section:first-child p:last-child{font-size:1rem!important;line-height:1.65!important}}
   </style>
 
+<link rel="stylesheet" href="/assets/analytics.css?v=measure-1"/>
 <link rel="stylesheet" href="/assets/privacy-terms.css?v=launch-20261109"/>
 <script src="/assets/image-assets.js?v=launch-20261109"></script>
 <meta name="description" content="Talk with Outland Guides about Kilimanjaro, Acatenango or a Tanzania safari. Share your group size and travel plans for a free consultation."/>
@@ -76,7 +77,7 @@
     <div><h3 class="text-xs font-black uppercase tracking-[.16em] text-white">Contact</h3><div class="mt-4 space-y-3 text-sm text-white/55"><a class="block hover:text-summit" href="mailto:info@outlandguides.com">info@outlandguides.com</a><a class="block hover:text-summit" href="tel:+17654795280">(765) 479-5280</a><p>Denver, Colorado</p><p class="text-xs leading-relaxed">Emergency support details are provided to confirmed travelers before departure.</p></div></div>
   </div>
   <div class="mx-auto mt-6 flex max-w-7xl flex-wrap gap-x-6 gap-y-3 text-xs"><a href="/payments" data-payment-link class="font-black uppercase tracking-wider text-summit">Make a Payment →</a><a href="/account" class="font-black uppercase tracking-wider text-summit">My Trips / Sign In →</a></div>
-  <div class="policy-footer-links" data-legal-links><a href="/privacy-terms#privacy">Privacy Policy</a><a href="/privacy-terms#terms">Booking Terms</a><a href="/privacy-terms#cancellation">Cancellation & Refunds</a></div>
+  <div class="policy-footer-links" data-legal-links><a href="/privacy-terms#privacy">Privacy Policy</a><a href="/privacy-terms#terms">Booking Terms</a><a href="/privacy-terms#cancellation">Cancellation & Refunds</a><button type="button" data-cookie-settings hidden>Cookie settings</button></div>
   <p class="mx-auto mt-6 max-w-7xl text-[10px] font-bold uppercase tracking-[.12em] text-white/35">© 2026 Outland Guides. All rights reserved. Global summits. Local legends.</p>
 </footer>
   <script>
@@ -88,7 +89,8 @@
     const toggle = document.getElementById('menu-toggle'); const menu = document.getElementById('mobile-menu'); toggle.addEventListener('click', () => { const open = !menu.classList.contains('hidden'); menu.classList.toggle('hidden', open); toggle.setAttribute('aria-expanded', String(!open)); toggle.innerHTML = `<i data-lucide="${open ? 'menu' : 'x'}" class="h-5 w-5"></i>`; lucide.createIcons(); });
     document.getElementById('contact-form').addEventListener('submit', (event) => { event.preventDefault(); const d = new FormData(event.currentTarget); const subject = encodeURIComponent(`Outland Guides contact: ${d.get('interest')}`); const body = encodeURIComponent(`Name: ${d.get('name')}\nEmail: ${d.get('email')}\nPhone: ${d.get('phone') || 'Not provided'}\nInterest: ${d.get('interest')}\nRough travel window: ${d.get('travel_window') || 'Flexible / not selected'}\n\nMessage:\n${d.get('message')}`); window.location.href = `mailto:info@outlandguides.com?subject=${subject}&body=${body}`; });
   </script>
-<script src="/assets/offering-scope.js?v=group-inquiry-20261113"></script></body>
+<script src="/assets/analytics.js?v=measure-1"></script>
+<script src="/assets/offering-scope.js?v=measure-1"></script></body>
 </html>
 
 

@@ -9,6 +9,11 @@ header('Referrer-Policy: no-referrer');
 function reply(int $status, array $data): never {
     http_response_code($status); echo json_encode($data, JSON_UNESCAPED_SLASHES); exit;
 }
+function checkout_reply(array $request, array $session): never {
+    // During an incremental deployment the previous library can still be in use.
+    $analytics = function_exists('payment_analytics') ? payment_analytics($request, $session, false) : null;
+    reply(200, ['url' => $session['url'], 'analytics' => $analytics]);
+}
 try {
     $action = basename(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
     $method = $_SERVER['REQUEST_METHOD'];
@@ -57,7 +62,8 @@ try {
         if (!$request['session_id'] || ($data['session_id'] ?? '') !== $request['session_id']) reply(400, ['error' => 'Payment could not be matched to this link.']);
         $session = stripe_request($config, 'checkout/sessions/' . rawurlencode($request['session_id']));
         record_paid($db, $session, $request);
-        reply(200, ['paid' => $session['payment_status'] === 'paid', 'payment' => public_payment($request)]);
+        reply(200, ['paid' => $session['payment_status'] === 'paid', 'payment' => public_payment($request),
+            'analytics' => function_exists('payment_analytics') ? payment_analytics($request, $session, true) : null]);
     }
     if (!$request['paid'] && $request['expires'] < time()) reply(410, ['error' => 'This payment link has expired. Contact Outland Guides for a new link.']);
     if ($action === 'request') reply(200, ['payment' => public_payment($request)]);
@@ -70,7 +76,7 @@ try {
         $session = stripe_request($config, 'checkout/sessions/' . rawurlencode($request['session_id']));
         verify_session($session, $request);
         if ($session['payment_status'] === 'paid') { record_paid($db,$session,$request); $db->exec('COMMIT'); reply(409,['error' => 'This payment has already been received.']); }
-        if ($session['status'] === 'open') { $db->exec('COMMIT'); reply(200, ['url' => $session['url']]); }
+        if ($session['status'] === 'open') { $db->exec('COMMIT'); checkout_reply($request, $session); }
         if ($session['status'] !== 'expired') { $db->exec('COMMIT'); reply(409, ['error' => 'This payment is processing. Contact Outland Guides before paying again.']); }
     }
     if (!$request['attempt_expires'] || (int)$request['attempt_expires'] <= time() || $request['session_id']) {
@@ -84,7 +90,7 @@ try {
             $session = stripe_request($config,'checkout/sessions/'.rawurlencode($request['session_id']));
             verify_session($session,$request);
             if ($session['payment_status']==='paid') { record_paid($db,$session,$request); $db->exec('COMMIT'); reply(409,['error'=>'This payment has already been received.']); }
-            if ($session['status']==='open') { $db->exec('COMMIT'); reply(200,['url'=>$session['url']]); }
+            if ($session['status']==='open') { $db->exec('COMMIT'); checkout_reply($request, $session); }
             throw new RuntimeException('Checkout is processing.');
         }
     }
@@ -112,7 +118,9 @@ try {
     if (!str_starts_with($session['url'] ?? '', 'https://checkout.stripe.com/')) throw new RuntimeException('Invalid checkout response.');
     $query = $db->prepare('UPDATE requests SET session_id = ?, generation = ? WHERE id = ?');
     $query->execute([$session['id'], $generation, $request['id']]);
-    $db->exec('COMMIT'); reply(200, ['url' => $session['url']]);
+    $db->exec('COMMIT');
+    $request['session_id'] = $session['id'];
+    checkout_reply($request, $session);
 } catch (InvalidArgumentException | JsonException $error) {
     reply(400, ['error' => $error instanceof InvalidArgumentException ? $error->getMessage() : 'Invalid request.']);
 } catch (Throwable $error) {

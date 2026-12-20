@@ -7,6 +7,7 @@
     const tabs = [...document.querySelectorAll('[data-tab]')];
     const panel = document.querySelector(`[data-panel="${tab.dataset.tab}"]`);
     if (!panel) return;
+    const changed = tab.getAttribute('aria-selected') !== 'true';
     if (location.hash.startsWith('#trip-panel-') && location.hash !== '#' + panel.id) {
       history.replaceState(history.state, '', '#' + panel.id);
     }
@@ -14,6 +15,7 @@
     tabs.forEach(item => item.tabIndex = item === tab ? 0 : -1);
     panels.forEach(item => { const active = item === panel; item.hidden = !active; item.classList.toggle('hidden', !active); item.classList.toggle('panel', active); });
     panel.classList.add('kili-tab-panel');
+    if (changed && tab.dataset.tab === 'pricing') window.outlandTrack?.('view_pricing');
     requestAnimationFrame(() => {
       const nav = document.getElementById('site-nav');
       const destination = panel.getBoundingClientRect().top + window.scrollY - (nav?.getBoundingClientRect().height || 0) - (tabSection?.getBoundingClientRect().height || 0) - 14;
