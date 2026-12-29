@@ -39,6 +39,7 @@
     img[src*="OutlandGuides"] { filter: none !important; }
     #hero .hero-copy { margin-left: auto; margin-right: auto; max-width: 64rem; text-align: center; }
     #hero .hero-copy > p { margin-left: auto; margin-right: auto; }
+    #hero .hero-tagline .text-summit { color: #df874e; text-shadow: 0 2px 14px rgba(24,15,10,.65); }
     #hero .hero-actions { justify-content: center; margin-left: auto; margin-right: auto; }
     #hero .hero-subtitle { display: inline-block; max-width: 49rem; border-inline: 1px solid rgba(253,253,253,.34); background: rgba(26,26,26,.76); padding: .65rem 1rem; }
     #hero .hero-copy h1 { font-size: clamp(1.125rem, 2.25vw, 1.55rem); line-height: 1.25; letter-spacing: -.02em; text-wrap: balance; }
@@ -55,7 +56,7 @@
         opacity: .95;
       }
       #hero .hero-shade {
-        background: linear-gradient(180deg, rgba(11,15,23,.1) 13%, rgba(11,15,23,.18) 37%, rgba(11,15,23,.72) 67%, #1A1A1A 100%);
+        background: linear-gradient(180deg, rgba(24,15,10,.1) 13%, rgba(24,15,10,.18) 37%, rgba(24,15,10,.72) 67%, #1A1A1A 100%);
       }
       #hero .hero-content { padding-bottom: 5rem; }
       #hero .hero-tagline { text-shadow: 0 2px 16px rgba(11,15,23,.46); }
@@ -127,8 +128,8 @@
 
   <main id="top">
     <section id="hero" class="grain relative isolate flex min-h-[760px] items-end overflow-hidden bg-obsidian pt-24 sm:min-h-[820px]">
-      <video autoplay muted loop playsinline poster="/assets/kilimanjaro-expedition.png" preload="auto" class="hero-video absolute inset-0 -z-20 h-full w-full object-cover opacity-80"><source src="/assets/outland-hero.mp4" type="video/mp4" /></video>
-      <div class="hero-shade absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(11,15,23,.95)_0%,rgba(11,15,23,.55)_48%,rgba(11,15,23,.2)_100%),linear-gradient(0deg,rgba(11,15,23,.98)_0%,transparent_58%)]"></div>
+      <video autoplay muted loop playsinline poster="/assets/outland-hero-poster.webp" preload="auto" class="hero-video absolute inset-0 -z-20 h-full w-full object-cover opacity-80"><source src="/assets/outland-hero.mp4?v=warm-1" type="video/mp4" /></video>
+      <div class="hero-shade absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(24,15,10,.85)_0%,rgba(24,15,10,.55)_48%,rgba(24,15,10,.2)_100%),linear-gradient(0deg,rgba(24,15,10,.98)_0%,transparent_58%)]"></div>
       <div class="hero-content mx-auto w-full max-w-7xl px-5 pb-20 pt-32 lg:px-8">
         <div class="hero-copy max-w-4xl">
           <p class="hero-tagline font-display text-5xl font-black uppercase leading-[.9] tracking-[-.055em] text-white sm:text-7xl lg:text-[6.25rem]">Global Summits.<br /><span class="text-summit">Local Legends.</span></p>
