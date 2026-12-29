@@ -29,7 +29,7 @@
     gallery.innerHTML = `
       <div>
         <div class="grid gap-8 lg:grid-cols-[.8fr_1.2fr]">
-          <div><p class="text-xs font-black uppercase tracking-[.2em] text-summit">From the Fuego field</p><h2 class="mt-4 font-display text-5xl font-black uppercase leading-[.86] tracking-[-.04em] text-white sm:text-6xl">See the
+          <div><h2 class="font-display text-5xl font-black uppercase leading-[.86] tracking-[-.04em] text-white sm:text-6xl">See the
           <br/>mountain move.</h2></div>
           <p class="max-w-2xl self-end text-base leading-relaxed text-white/70">A few honest frames from the route: cloud forest, high camp, volcanic trail, and the moments Fuego takes over the sky. Select any image for a full-screen view.</p>
         </div>

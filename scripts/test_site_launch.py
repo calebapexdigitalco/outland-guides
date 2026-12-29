@@ -14,6 +14,21 @@ class Tags(HTMLParser):
     def handle_starttag(self,tag,attrs):self.nodes.append((tag,dict(attrs)))
 
 class LaunchTests(unittest.TestCase):
+    def test_footer_has_one_linked_apex_logo_and_dynamic_year(self):
+        footer=(ROOT.parent/'templates/site-footer.html').read_text(encoding='utf-8')
+        nodes=Tags(footer).nodes
+        self.assertEqual(sum('data-copyright-year' in a for t,a in nodes),1)
+        self.assertNotRegex(footer, r'©\s*\d{4}')
+        self.assertIn('Website built by',footer)
+        links=[i for i,(t,a) in enumerate(nodes) if t=='a' and a.get('href')=='https://apexdigitalco.com/']
+        self.assertEqual(len(links),1)
+        i=links[0]
+        self.assertFalse({'nofollow','sponsored','ugc'} & set(nodes[i][1].get('rel','').lower().split()))
+        tag,image=nodes[i+1]
+        self.assertEqual(tag,'img')
+        self.assertEqual(image['alt'],'Apex Digital Co')
+        self.assertTrue((ROOT/image['src'].lstrip('/')).is_file())
+
     def test_analytics_consent_is_available_on_every_page(self):
         for page in ROOT.glob('*.html'):
             nodes = Tags(page.read_text(encoding='utf-8')).nodes

@@ -29,4 +29,6 @@ if (!is_file($file)) {
     echo 'Outland Guides is briefly updating this page. Please try again shortly.';
     exit;
 }
-readfile($file);
+// Render the current year even for visitors and crawlers without JavaScript.
+$year = (new DateTimeImmutable('now', new DateTimeZone('America/Denver')))->format('Y');
+echo str_replace('<span data-copyright-year></span>', '<span data-copyright-year>'.$year.'</span>', file_get_contents($file));

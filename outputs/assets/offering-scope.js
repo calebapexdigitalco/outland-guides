@@ -48,22 +48,16 @@
     select.innerHTML='<option>Mount Kilimanjaro</option><option>Volcán de Fuego</option><option>Mount Kilimanjaro + Wildlife Safari Add-On</option><option>Wildlife Safari</option><option>Custom Expedition</option><option>General Inquiry</option>';
     document.querySelectorAll('.expedition-card [data-open-modal]').forEach(button=>{if(button.dataset.homeBound)return;button.dataset.homeBound='true';button.addEventListener('click',()=>{const wanted=button.dataset.expedition;const match=[...select.options].find(option=>option.text===wanted);if(match)select.value=match.value;modal.classList.remove('hidden');modal.classList.add('flex');document.body.classList.add('modal-open')})});
   }
-  function addHomeCta(){
-    if(!/\/(index\.html)?$/.test(location.pathname)||document.getElementById('custom-expedition-cta'))return;
-    const faq=document.getElementById('faq');if(!faq)return;
-    faq.insertAdjacentHTML('afterend','<aside id="custom-expedition-cta" class="mt-10 overflow-hidden rounded-2xl border border-summit/35 bg-[#2A211C] p-7 shadow-ember sm:p-9"><div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-center"><div><h3 class="font-display text-3xl font-black uppercase leading-none text-white">Talk to our team.</h3><p class="mt-3 max-w-xl text-sm leading-relaxed text-white/65">Submit your information, give us a few hours and we will get back to you. We won&#39;t sell your data.</p></div><button type="button" data-custom-inquiry class="shrink-0 rounded-full bg-summit px-6 py-3.5 text-xs font-black uppercase tracking-[.12em] text-white transition hover:bg-[#7A4323]">Request more information</button></div></aside>');
-    document.querySelector('[data-custom-inquiry]')?.addEventListener('click',()=>{const modal=document.getElementById('inquiry-modal');if(!modal)return;modal.classList.remove('hidden');modal.classList.add('flex');document.body.classList.add('modal-open')});
-  }
   function loadKilimanjaroMobileSupport(){
     if(!/\/(kilimanjaro|safari|volcan-de-fuego)(?:\.html)?\/?$/.test(location.pathname))return;
     if(!document.querySelector('link[href="/assets/kilimanjaro-mobile-tabs.css?v=trip-links-1"]')){const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/kilimanjaro-mobile-tabs.css?v=trip-links-1';document.head.append(style)}
-    if(!document.querySelector('script[src="/assets/kilimanjaro-mobile-tabs.js?v=measure-1"]')){const script=document.createElement('script');script.src='/assets/kilimanjaro-mobile-tabs.js?v=measure-1';document.body.append(script)}
+    if(!document.querySelector('script[src="/assets/kilimanjaro-mobile-tabs.js?v=headings-1"]')){const script=document.createElement('script');script.src='/assets/kilimanjaro-mobile-tabs.js?v=headings-1';document.body.append(script)}
   }
   function loadSharedInquiry(){
-    if(document.querySelector('script[src="/assets/shared-inquiry.js?v=measure-1"]'))return;
-    const script=document.createElement('script');script.src='/assets/shared-inquiry.js?v=measure-1';document.body.append(script);
+    if(document.querySelector('script[src="/assets/shared-inquiry.js?v=headings-1"]'))return;
+    const script=document.createElement('script');script.src='/assets/shared-inquiry.js?v=headings-1';document.body.append(script);
   }
-  document.addEventListener('DOMContentLoaded',()=>{loadKilimanjaroMobileSupport();setNavigation();setFooterLogo();setFooters();setContact();wireHomeInquiry();addHomeCta();loadSharedInquiry();window.lucide?.createIcons()});
+  document.addEventListener('DOMContentLoaded',()=>{loadKilimanjaroMobileSupport();setNavigation();setFooterLogo();setFooters();setContact();wireHomeInquiry();loadSharedInquiry();window.lucide?.createIcons()});
 })();
 
 /* Volcán de Fuego is now a dedicated expedition page, not a home-page-only card. */
@@ -88,6 +82,28 @@
       const target=heading.nextElementSibling;
       if(target)target.innerHTML=navigation;
     });
+  });
+})();
+
+// Refresh open and restored pages at Denver's year boundary, regardless of visitor time zone.
+(function () {
+  const year = document.querySelector('[data-copyright-year]');
+  if (!year) return;
+  const denverYear = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Denver', year: 'numeric' });
+  const hour = 60 * 60 * 1000;
+  let timer;
+  function refreshYear() {
+    clearTimeout(timer);
+    const now = Date.now();
+    const current = denverYear.format(now);
+    if (year.textContent !== current) year.textContent = current;
+    // Denver midnight falls on a UTC hour boundary. Align to the clock to avoid drift.
+    timer = setTimeout(refreshYear, hour - (now % hour));
+  }
+  refreshYear();
+  window.addEventListener('pageshow', refreshYear);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshYear();
   });
 })();
 

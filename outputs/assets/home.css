@@ -1,0 +1,213 @@
+/* Use the trail photographs, forest and map contours to separate the long home page. */
+#top {
+  --rock: #1a1a1a;
+  --ink: #252923;
+  --body-ink: #474b42;
+  --lichen: #e1e6da;
+  --paper: #f8f7f1;
+  --sand: #eee3d2;
+  --forest: #183a30;
+  --rust: #924a25;
+  --copper: #efaf81;
+  --on-dark: #e1e3da;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+}
+.home-band {
+  padding: clamp(3.75rem, 7vw, 6.75rem) var(--gutter);
+  scroll-margin-top: 4.5rem;
+}
+.home-band .home-title {
+  font-size: clamp(2.15rem, 4.6vw, 3.8rem);
+  line-height: .99;
+  font-weight: 900;
+  letter-spacing: -.045em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.home-split { display: grid; gap: clamp(2rem, 6vw, 7rem); }
+.home-split p, #gear p { line-height: 1.7; }
+.home-band :is(a, button, summary):focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+.guide-values { background: var(--lichen); color: var(--ink); padding: 2rem var(--gutter); }
+.guide-values > div { gap: 1.35rem 2rem; }
+.guide-values p + p { color: var(--body-ink); }
+.guide-values svg { color: var(--rust); }
+@media (min-width: 640px) {
+  #hero .hero-tagline { font-size: clamp(3.5rem, 9.15vw, 6.25rem); }
+}
+
+/* Keep destinations readable, even over a bright sky. */
+#expeditions { background: var(--rock); }
+#expeditions h2 { max-width: 22ch; }
+.trip-grid, .trail-pair { margin-top: clamp(1.6rem, 3vw, 2.6rem); }
+.expedition-card { background: #30312c; display: flex; flex-direction: column; }
+.trip-location {
+  position: absolute;
+  left: 1rem;
+  top: 1rem;
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  line-height: 1rem;
+  font-size: .78rem;
+  font-weight: 650;
+  padding: .375rem .7rem;
+  border-radius: 2rem;
+  background: #10100ed9;
+}
+.trip-location svg { width: 14px; height: 14px; }
+.card-image h3 { right: 1rem; line-height: 1.08; text-wrap: balance; }
+.trip-copy { flex: 1; display: flex; flex-direction: column; padding: clamp(1rem, 1.7vw, 1.5rem); }
+.trip-description { font-size: .93rem; line-height: 1.6; color: var(--on-dark); margin: 1.2rem 0; }
+.trip-inclusions { border-top: 1px solid #ffffff26; padding: 1rem 0 1.5rem; color: #c7c9bf; font-size: .83rem; line-height: 1.55; }
+.trip-price { margin-top: auto; }
+.trip-copy .card-photo-credit { font-size: .7rem; color: #bcbdb7; margin-top: .9rem; }
+@media (min-width: 1024px) {
+  .trip-copy:not(:has(.card-photo-credit)) { padding-bottom: calc(clamp(1rem, 1.7vw, 1.5rem) + 1.95rem); }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .expedition-card { display: grid; grid-template-columns: 42% 1fr; }
+  .expedition-card .card-image { height: 100%; }
+}
+
+.trail-photos { color: var(--ink); background: var(--paper); }
+.trail-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.trail-heading .home-title { font-size: clamp(1.95rem, 4vw, 3.1rem); }
+.trail-heading a, #gear a, #faq a { text-underline-offset: .23em; text-decoration: underline; font-weight: 700; }
+.trail-heading a, #gear a { color: var(--rust); }
+.trail-heading a { display: inline-flex; align-items: center; gap: .4rem; font-size: .95rem; }
+.trail-heading a svg { width: 1.1rem; }
+.trail-heading a:hover, #gear a:hover { color: var(--ink); }
+.trail-frame { overflow: hidden; border-radius: .75rem; }
+.trail-pair figcaption { font-size: .9rem; font-weight: 550; padding-top: .75rem; color: var(--body-ink); }
+
+#about {
+  background: linear-gradient(110deg, #183a30e3, #183a30f7), url('/assets/topo-lines-gray.jpg') center / cover, var(--forest);
+  color: var(--paper);
+}
+#about .home-split { align-items: center; }
+#about p { color: var(--on-dark); }
+.local-intro { margin-top: 1.4rem; max-width: 51ch; }
+.local-promises > div { padding-block: 1.35rem; border-top: 1px solid #ffffff40; }
+.local-promises > div:last-child { border-bottom: 1px solid #ffffff40; }
+.local-promises h3, .prep-route h3 { font-size: clamp(1.2rem, 2vw, 1.42rem); line-height: 1.22; font-weight: 800; letter-spacing: -.025em; }
+.local-promises h3 { color: var(--copper); }
+.local-promises p, .prep-route p { margin-top: .55rem; font-size: .96rem; }
+
+#gear { background: var(--sand); color: var(--ink); }
+#gear p { color: var(--body-ink); }
+.prep-intro { max-width: 55ch; margin-top: 1.2rem; }
+.prep-route {
+  --stop: 3.35rem;
+  position: relative;
+  display: grid;
+  margin-top: clamp(2.25rem, 4vw, 3.5rem);
+  list-style: none;
+}
+.prep-route li { position: relative; }
+.prep-route::before {
+  content: "";
+  position: absolute;
+  border-top: 2px dashed var(--rust);
+  transform-origin: left center;
+}
+.route-stop {
+  display: grid;
+  place-items: center;
+  width: var(--stop);
+  height: var(--stop);
+  background: var(--forest);
+  color: var(--paper);
+  border-radius: 50%;
+  box-shadow: 0 0 0 7px var(--sand);
+}
+@media (min-width: 900px) {
+  .home-split { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); }
+  #gear { text-align: center; }
+  .prep-intro { margin-inline: auto; }
+  .prep-route { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .prep-route::before { inset: calc(var(--stop) / 2) calc(100% / 6) auto; }
+  .prep-route li { padding-inline: clamp(1rem, 2.25vw, 2.5rem); }
+  .route-stop { margin: 0 auto 1.45rem; }
+}
+@media (max-width: 899px) {
+  .prep-route { --stop: 2.65rem; gap: 2rem; }
+  .prep-route li { padding-left: calc(var(--stop) + 1.2rem); }
+  .prep-route::before { display: none; }
+  .prep-route li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    inset: var(--stop) auto -2rem calc(var(--stop) / 2);
+    border-left: 2px dashed var(--rust);
+    transform-origin: top;
+  }
+  .route-stop { position: absolute; top: 0; left: 0; }
+  .route-stop svg { width: 21px; }
+}
+
+#faq { color: var(--paper); background: #353831; }
+.faq-intro p { font-size: .93rem; margin-top: 1.2rem; max-width: 65ch; color: var(--on-dark); }
+#faq a { color: var(--copper); }
+#faq a:hover { color: white; }
+.faq-intro > a { display: inline-block; margin-top: 1.5rem; }
+.faq-list { border-top: 1px solid #ffffff40; align-self: start; }
+.faq-list details { border-bottom: 1px solid #ffffff40; }
+.faq-list summary {
+  display: flex;
+  gap: 1.25rem;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: 1.35rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+  font-size: clamp(1rem, 1.6vw, 1.15rem);
+}
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary svg { flex: none; width: 20px; color: var(--copper); }
+.faq-list summary:hover, .faq-list details[open] summary { color: var(--copper); }
+.faq-list details[open] svg { transform: rotate(45deg); }
+.faq-list details p { color: var(--on-dark); padding: 0 1.65rem 1.4rem 0; font-size: .95rem; }
+#custom-expedition-cta {
+  margin-top: clamp(2.75rem, 6vw, 5rem);
+  padding: clamp(1.3rem, 4vw, 3rem);
+  border-radius: 1rem;
+  color: var(--paper);
+  background: var(--rock);
+}
+#custom-expedition-cta > div { display: flex; align-items: center; }
+#custom-expedition-cta h3 { font-size: clamp(1.7rem, 3vw, 2.1rem); line-height: 1.1; font-weight: 900; text-transform: uppercase; letter-spacing: -.035em; }
+#custom-expedition-cta p { margin-top: .65rem; color: var(--on-dark); max-width: 50ch; line-height: 1.6; font-size: .93rem; }
+#custom-expedition-cta button { flex: none; font-size: .8rem; text-transform: uppercase; max-width: 100%; }
+@media (max-width: 760px) {
+  #custom-expedition-cta > div { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 380px) {
+  .home-band .home-title { font-size: 1.9rem; }
+  .trip-copy > div:first-child span { font-size: .56rem; }
+  #custom-expedition-cta button { padding-inline: .65rem; letter-spacing: .02em; font-size: .71rem; }
+}
+
+/* Content starts visible. Motion only accents the route and photos as they enter. */
+@media (prefers-reduced-motion: no-preference) {
+  .guide-values.in-view > div > div { animation: arrive .48s ease-out backwards; }
+  .guide-values.in-view > div > div:nth-child(2) { animation-delay: .07s; }
+  .guide-values.in-view > div > div:nth-child(3) { animation-delay: .14s; }
+  .guide-values.in-view > div > div:nth-child(4) { animation-delay: .21s; }
+  .card-image img { transition: transform .6s ease; }
+  .expedition-card:is(:hover, :focus-within) .card-image img { transform: scale(1.035); }
+  .faq-list summary svg { transition: transform .22s ease; }
+  .faq-list details[open] p { animation: answer-in .25s ease-out; }
+  .trail-frame.in-view img { animation: settle-frame 1.25s ease-out; }
+  .prep-route.in-view::before { animation: trace-path 1.2s ease-in-out; }
+  .prep-route.in-view li::before { animation: trace-descent .65s ease-out backwards; }
+  .prep-route.in-view li:nth-child(2)::before { animation-delay: .65s; }
+}
+@keyframes arrive { from { opacity: .78; transform: translateY(9px); } }
+@keyframes answer-in { from { opacity: .45; transform: translateY(-3px); } }
+@keyframes settle-frame { from { transform: scale(1.045); } }
+@keyframes trace-path { from { transform: scaleX(0); } }
+@keyframes trace-descent { from { transform: scaleY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  #top *, #inquiry-modal .drawer-enter { animation: none !important; transition: none !important; }
+}
