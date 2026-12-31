@@ -122,3 +122,14 @@ Run `python scripts/build-seo.py` after updating the metadata catalog. It writes
 The shared footer source is `templates/site-footer.html`; synchronize it with `python scripts/sync-footer.py`. Policy body content is maintained in `templates/privacy-terms-main.html` and the published `outputs/privacy-terms.html`. Keep any policy changes consistent with accepted booking agreements and the actual data flow; a public policy does not replace a separately reviewed activity waiver or legal advice.
 
 Responsive gallery assets are generated with Pillow by `python scripts/optimize-gallery.py`. Preserve the original files for lightbox expansion. Gallery cards and carousels use `image-assets.js`, responsive WebP variants, and lazy loading. Regenerate the variants if a source photo changes. The retired `assets/kilimanjaro-routes.js` is explicitly removed on deployment because it contained obsolete routes/prices and a booking demonstration.
+
+## Front-end assets
+
+The site serves prebuilt utilities and icons. SiteGround needs no Node installation. Run the following from the repository root after adding Tailwind classes in HTML, JavaScript or shared templates, and commit the updated stylesheet.
+
+```sh
+npm ci --prefix scripts/styles --ignore-scripts
+npm --prefix scripts/styles run build
+```
+
+The clean URL controller includes each page's linked styles directly in its HTML. The same links work without PHP in a static preview. When adding Lucide icons, follow the installation notes in `scripts/build-icons.cjs` and run `node scripts/build-icons.cjs`. To regenerate responsive derivatives after replacing card photos, portraits or hero photos, install Sharp and run `node scripts/optimize-page-media.cjs`. Keep the source photos for future exports.

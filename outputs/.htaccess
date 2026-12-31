@@ -1,5 +1,6 @@
 # Clean public page addresses. These are internal rewrites, never redirects.
 Options -MultiViews
+AddType text/vtt .vtt
 <IfModule mod_headers.c>
     <FilesMatch "\.(html|css|js)$">
         Header set Cache-Control "no-cache"

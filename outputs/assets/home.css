@@ -81,7 +81,7 @@
 .trail-pair figcaption { font-size: .9rem; font-weight: 550; padding-top: .75rem; color: var(--body-ink); }
 
 #about {
-  background: linear-gradient(110deg, #183a30e3, #183a30f7), url('/assets/topo-lines-gray.jpg') center / cover, var(--forest);
+  background: linear-gradient(110deg, #183a30e3, #183a30f7), url('/assets/topo.webp') center / cover, var(--forest);
   color: var(--paper);
 }
 #about .home-split { align-items: center; }

@@ -78,14 +78,15 @@ def main():
         marker.write_text(json.dumps({'commit': release, 'deployed_at': datetime.now(timezone.utc).isoformat(),
                                      'files': len(files)}), encoding='utf-8')
         private_pages = private_page_directory(destination)
-        commands = ['-mkdir ' + quote(str(PurePosixPath(private_pages).parent)), '-mkdir ' + quote(private_pages),
+        # Queue the page changes until their assets have finished uploading.
+        pages = ['-mkdir ' + quote(str(PurePosixPath(private_pages).parent)), '-mkdir ' + quote(private_pages),
                     'cd ' + quote(private_pages)]
         for file in files:
             if file.suffix.lower() != '.html':continue
             if file.name not in checker.PAGES:raise RuntimeError('Unexpected private page source.')
             upload=file.name+'.outland-upload-'+release[:12]
-            commands.extend(['put '+quote(file.as_posix())+' '+quote(upload),'rename '+quote(upload)+' '+quote(file.name)])
-        commands.append('cd ' + quote(destination))
+            pages.extend(['put '+quote(file.as_posix())+' '+quote(upload),'rename '+quote(upload)+' '+quote(file.name)])
+        commands = ['cd ' + quote(destination)]
         directories = public_directories(files, ROOT)
         for directory in directories:
             # A leading minus only ignores "already exists"; put/rename errors still abort.
@@ -104,6 +105,8 @@ def main():
                 staging = alias + '.outland-upload-' + release[:12]
                 commands.extend(['put ' + quote(file.as_posix()) + ' ' + quote(staging),
                                  'rename ' + quote(staging) + ' ' + quote(alias)])
+        commands.extend(pages)
+        commands.append('cd ' + quote(destination))
         # This retired, superseded price/demo script is no longer part of the site.
         # Remove this exact known file only; never mirror-delete server-private files.
         commands.append('-rm "assets/kilimanjaro-routes.js"')
@@ -168,7 +171,7 @@ def main():
             if response.status!=200:raise RuntimeError('The crawl resource could not be verified: '+resource)
             if resource.endswith('.json') and json.load(response) != json.loads((ROOT/'.well-known/ai-catalog.json').read_text(encoding='utf-8')):
                 raise RuntimeError('The live agent catalog does not match this release: '+resource)
-    print('Published and verified https://outlandguides.com — commit ' + release[:12])
+    print('Published and verified https://outlandguides.com â€” commit ' + release[:12])
     if os.environ.get('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
             summary.write(f'### Published Outland Guides\n\nCommit `{release}` is live at {PUBLIC_URL}.\n\nUploaded {len(files)} website files.\n')

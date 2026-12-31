@@ -35,4 +35,15 @@ header('Origin-Trial: AgoiN1TWJ7+LfSaMbVGyLhUdbQIpweyEJBL77ykhSQh4w161BU96ygBb/d
 header('Link: </.well-known/ai-catalog.json>; rel="ai-catalog", </.well-known/ai-catalog.json>; rel="ard"');
 // Render the current year even for visitors and crawlers without JavaScript.
 $year = (new DateTimeImmutable('now', new DateTimeZone('America/Denver')))->format('Y');
-echo str_replace('<span data-copyright-year></span>', '<span data-copyright-year>'.$year.'</span>', file_get_contents($file));
+$html = str_replace('<span data-copyright-year></span>', '<span data-copyright-year>'.$year.'</span>', file_get_contents($file));
+// Serve the page's small stylesheets with the first response, preserving their cascade.
+// The templates retain ordinary links so they also work on a static development server.
+echo preg_replace_callback(
+    '~<link rel="stylesheet" href="/assets/([a-z0-9-]+\.css)(?:\?v=[a-zA-Z0-9.-]+)?"\s*/?>~',
+    static function (array $match): string {
+        $path = __DIR__ . '/assets/' . $match[1];
+        if (!is_file($path)) return $match[0];
+        return '<style data-source="' . $match[1] . '">' . file_get_contents($path) . '</style>';
+    },
+    $html
+);

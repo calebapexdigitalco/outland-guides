@@ -1,0 +1,46 @@
+/* On charcoal backgrounds the orange used for filled buttons needs a lighter tint as text. */
+:root {
+  --copper-on-dark: #e59b6c;
+  --muted-on-dark: #bcbbb5;
+}
+
+footer a.text-summit,
+#site-nav .expedition-menu p.text-summit,
+main p.text-summit,
+main a.text-summit:not(.inline-flex, .rounded-full),
+main .route-day span,
+main .metric span,
+main .fuego-carousel-copy p:first-child,
+main button[data-open-gallery]:not(:hover) {
+  color: var(--copper-on-dark);
+}
+
+#site-nav .expedition-menu a:is(:hover, :focus-visible) {
+  color: var(--copper-on-dark) !important;
+}
+
+footer a.text-summit:is(:hover, :focus-visible),
+footer a[class~="hover:text-summit"]:is(:hover, :focus-visible),
+main a.text-summit:not(.inline-flex, .rounded-full):is(:hover, :focus-visible) {
+  color: #ffd6b8;
+}
+
+/* Deepen the button fill on hover to maintain contrast with white text. */
+:is(main a.inline-flex, main a.rounded-full, [data-open-modal], [data-explore-trip],
+    [data-custom-inquiry], .mobile-book-cta, form button[type="submit"]):hover,
+main .kili-tab-list .tab[data-tab="pricing"]:is(:hover, :focus-visible) {
+  background-color: #914c26 !important;
+  border-color: #914c26 !important;
+}
+
+/* Keep optional fields and compact trip facts legible on the lighter dark panels too. */
+main [class~="text-white/45"],
+#contact-form [class~="text-white/35"],
+#inquiry-modal [class~="text-white/45"] {
+  color: var(--muted-on-dark);
+}
+
+/* A darker blue and rust keep white labels legible throughout each elevation chart. */
+.profile-stages .profile-stage:not(.is-summit, .is-descent) { background-color: #356178; }
+.profile-stages .profile-stage.is-summit { background-color: #a3441c; }
+.profile-stages .profile-stage :is(span, small) { opacity: 1; }

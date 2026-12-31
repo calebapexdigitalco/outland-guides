@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1] / 'outputs'
 PAGES = {'index.html', 'about.html', 'contact.html', 'faq.html', 'gear-help.html',
          'kilimanjaro.html', 'safari.html', 'volcan-de-fuego.html', 'payments.html', 'account.html', 'privacy-terms.html'}
 EXTENSIONS = {'.html', '.css', '.js', '.json', '.xml', '.txt', '.jpg', '.jpeg',
-              '.png', '.svg', '.webm', '.mp4', '.woff', '.woff2', '.ico', '.avif', '.webp'}
+              '.png', '.svg', '.webm', '.mp4', '.woff', '.woff2', '.ico', '.avif', '.webp', '.vtt'}
 SECRET = re.compile(r'(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{20,}|whsec_[A-Za-z0-9]{20,}|-----BEGIN (?:OPENSSH |RSA |EC )?PRIVATE KEY-----')
 
 class References(HTMLParser):
@@ -80,7 +80,7 @@ def validate(root=ROOT):
             errors.append(f'Unexpected public file: {relative}')
         if file.stat().st_size >= 100 * 1024 * 1024:
             errors.append(f'File exceeds GitHub normal file size limit: {relative}')
-        if routing_config or payment_backend or discovery_resource or file.suffix.lower() in {'.html', '.css', '.js', '.json', '.xml', '.txt', '.svg'}:
+        if routing_config or payment_backend or discovery_resource or file.suffix.lower() in {'.html', '.css', '.js', '.json', '.xml', '.txt', '.svg', '.vtt'}:
             text = file.read_text(encoding='utf-8-sig')
             if SECRET.search(text):
                 errors.append(f'A private credential appears in public file: {relative}')

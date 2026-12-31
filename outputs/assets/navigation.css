@@ -234,7 +234,7 @@ main > section:first-child a[href="/contact"]:hover {
 #site-nav > div:first-child { gap:1rem; }
 #site-nav .lg\:flex { margin-left:auto; margin-right:auto; }
 #site-nav #mobile-menu a { text-transform:uppercase; }
-#site-nav .mobile-book-cta { font-weight:750; }
+#site-nav .mobile-book-cta { font-weight:750; line-height:1rem; }
 #custom-expedition-cta { max-width:64rem; margin-left:auto; margin-right:auto; }
 #custom-expedition-cta > div { justify-content:center; gap:2rem; }
 #custom-expedition-cta > div > div { max-width:35rem; }
