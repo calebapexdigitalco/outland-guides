@@ -97,6 +97,13 @@ def main():
             upload = target + '.outland-upload-' + release[:12]
             commands.extend(['put ' + quote(file.as_posix()) + ' ' + quote(upload),
                              'rename ' + quote(upload) + ' ' + quote(target)])
+            # SiteGround serves JSON directly, before .htaccess rewrites. Keep the
+            # legacy discovery path identical to the current catalog on each release.
+            if target == '.well-known/ai-catalog.json':
+                alias = '.well-known/ard.json'
+                staging = alias + '.outland-upload-' + release[:12]
+                commands.extend(['put ' + quote(file.as_posix()) + ' ' + quote(staging),
+                                 'rename ' + quote(staging) + ' ' + quote(alias)])
         # This retired, superseded price/demo script is no longer part of the site.
         # Remove this exact known file only; never mirror-delete server-private files.
         commands.append('-rm "assets/kilimanjaro-routes.js"')
@@ -155,9 +162,12 @@ def main():
         except HTTPError as error:
             if error.code!=404:raise RuntimeError('An old HTML address did not return 404: '+page)
         else:raise RuntimeError('An old HTML address is still publicly served: '+page)
-    for resource in ['/robots.txt', '/sitemap.xml', '/llms.txt']:
+    for resource in ['/robots.txt', '/sitemap.xml', '/llms.txt', '/.well-known/ai-catalog.json',
+                     '/.well-known/ard.json', '/.well-known/agent-skills/outland-trip-planning/SKILL.md']:
         with public.open(PUBLIC_URL+resource,timeout=30) as response:
             if response.status!=200:raise RuntimeError('The crawl resource could not be verified: '+resource)
+            if resource.endswith('.json') and json.load(response) != json.loads((ROOT/'.well-known/ai-catalog.json').read_text(encoding='utf-8')):
+                raise RuntimeError('The live agent catalog does not match this release: '+resource)
     print('Published and verified https://outlandguides.com — commit ' + release[:12])
     if os.environ.get('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
