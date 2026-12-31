@@ -29,6 +29,10 @@ if (!is_file($file)) {
     echo 'Outland Guides is briefly updating this page. Please try again shortly.';
     exit;
 }
+// Public WebMCP trial for https://outlandguides.com only. Review by May 24, 2027.
+// https://developer.chrome.com/origintrials/#/registration/3655497930355245057
+header('Origin-Trial: AgoiN1TWJ7+LfSaMbVGyLhUdbQIpweyEJBL77ykhSQh4w161BU96ygBb/d++8BWeqU9CdrusNd18rbMgeNXPKQoAAABReyJvcmlnaW4iOiJodHRwczovL291dGxhbmRndWlkZXMuY29tOjQ0MyIsImZlYXR1cmUiOiJXZWJNQ1AiLCJleHBpcnkiOjE4MTEyMDMyMDB9');
+header('Link: </.well-known/ai-catalog.json>; rel="ai-catalog", </.well-known/ai-catalog.json>; rel="ard"');
 // Render the current year even for visitors and crawlers without JavaScript.
 $year = (new DateTimeImmutable('now', new DateTimeZone('America/Denver')))->format('Y');
 echo str_replace('<span data-copyright-year></span>', '<span data-copyright-year>'.$year.'</span>', file_get_contents($file));

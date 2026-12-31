@@ -6,6 +6,13 @@ Options -MultiViews
     </FilesMatch>
 </IfModule>
 RewriteEngine On
+<Files "ai-catalog.json">
+    ForceType application/ai-catalog+json
+</Files>
+<Files "SKILL.md">
+    ForceType application/agent-skills+md
+</Files>
+RewriteRule ^\.well-known/ard\.json$ .well-known/ai-catalog.json [END]
 # Reject requests for backing HTML files. Internal clean-URL rewrites still work.
 # THE_REQUEST is the original browser request, so /kilimanjaro remains a 200.
 RewriteCond %{THE_REQUEST} "\s/+[^?\s]*\.html(?:[?\s/])" [NC]

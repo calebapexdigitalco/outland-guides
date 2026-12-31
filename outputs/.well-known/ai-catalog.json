@@ -1,0 +1,22 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Outland Guides",
+    "documentationUrl": "https://outlandguides.com/llms.txt",
+    "logoUrl": "https://outlandguides.com/assets/outland-arrow-512.png"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:outlandguides.com:outland-trip-planning",
+      "displayName": "Outland Guides trip planning",
+      "type": "application/agent-skills+md",
+      "url": "https://outlandguides.com/.well-known/agent-skills/outland-trip-planning/SKILL.md",
+      "description": "Compare guided itineraries and estimate group costs using public trip information from Outland Guides.",
+      "representativeQueries": [
+        "Which Kilimanjaro routes can we climb in six days?",
+        "What does a private cabin on Acatenango cost for two people?",
+        "Can we visit the Serengeti after climbing Kilimanjaro?"
+      ]
+    }
+  ]
+}

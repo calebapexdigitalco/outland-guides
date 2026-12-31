@@ -1,6 +1,10 @@
 (function () {
+  // Only a legacy payment link needs the separate private code and checkout controls.
+  if (!new URLSearchParams(location.hash.slice(1)).has('payment')) return;
+  const template = document.getElementById('private-payment');
+  if (template) template.replaceWith(template.content);
   const form = document.getElementById('payment-preview-form');
-  if (!form || !new URLSearchParams(location.hash.slice(1)).has('payment')) return;
+  if (!form) return;
   const review = document.getElementById('payment-review');
   const complete = document.getElementById('payment-complete');
   const connection = document.getElementById('payment-connection');

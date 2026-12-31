@@ -21,17 +21,46 @@
         window.scrollTo({top:Math.max(0,main.getBoundingClientRect().top+window.scrollY-header-tabs-20),behavior:'smooth'});
       });
     }
+    const context=window.toolManager || document.modelContext;
+    const eventTarget=context && 'ontoolactivated' in context ? context : window;
+    eventTarget.addEventListener('toolactivated', ({toolName})=>{
+      const form=main.querySelector('form');
+      if (!form || form.getAttribute('toolname')!==toolName) return;
+      if (tab.getAttribute('aria-selected')!=='true') tab.click();
+      focusQuestion();
+    });
     function render(){
       const questions=matcher.path(answers),q=questions[index];main.replaceChildren();
       const top=el('div',undefined,'rf-progress-copy');top.append(el('span','Question '+(index+1)+' of '+questions.length),el('span','About two minutes'));main.append(top);
       const progress=el('progress',undefined,'rf-progress');progress.max=questions.length;progress.value=index;progress.setAttribute('aria-label','Route finder progress');main.append(progress);
       const form=el('form'),fieldset=el('fieldset'),legend=el('legend',q.title,'rf-question');legend.tabIndex=-1;fieldset.append(legend);
+      // Register only this step. The traveler confirms each answer before the next question appears.
+      form.setAttribute('toolname','answer_kilimanjaro_'+q.id);
+      form.setAttribute('tooldescription','Prepare a traveler-provided answer to the current Kilimanjaro route finder question. Wait for the traveler to confirm. Do not infer personal details.');
+      fieldset.setAttribute('toolparamdescription',q.title+' '+q.help);
       const help=el('p',q.help,'rf-help');help.id='rf-question-help';fieldset.setAttribute('aria-describedby',help.id);fieldset.append(help);
       const options=el('div',undefined,'rf-options');
-      const next=el('button',index===questions.length-1?'See my route match':'Continue →','rf-button');next.type='submit';next.disabled=!answers[q.id];
-      q.options.forEach(([value,label])=>{const option=el('label',undefined,'rf-option'),input=document.createElement('input');input.type='radio';input.name=q.id;input.value=value;input.checked=answers[q.id]===value;input.required=true;input.onchange=()=>{answers[q.id]=value;next.disabled=false;next.textContent=index===matcher.path(answers).length-1?'See my route match':'Continue →';};option.append(input,el('span',label));options.append(option);});
+      // Native required validation keeps Continue discoverable before an option is selected.
+      const next=el('button',index===questions.length-1?'See my route match':'Continue →','rf-button');next.type='submit';
+      q.options.forEach(([value,label])=>{const option=el('label',undefined,'rf-option'),input=document.createElement('input');input.type='radio';input.name=q.id;input.value=value;input.checked=answers[q.id]===value;input.required=true;option.append(input,el('span',label));options.append(option);});
       fieldset.append(options);form.append(fieldset);const controls=el('div',undefined,'rf-controls'),back=button('← Back',()=>{index--;render();focusQuestion();},true);back.disabled=index===0;controls.append(back,next);form.append(controls);main.append(form);
-      form.onsubmit=event=>{event.preventDefault();if(!answers[q.id])return;if(index<matcher.path(answers).length-1){index++;render();}else showResult();focusQuestion();};
+      form.onsubmit=event=>{
+        event.preventDefault();
+        const value=new FormData(form).get(q.id);
+        if(!value)return;
+        answers[q.id]=value;
+        const isLast=index===matcher.path(answers).length-1;
+        function advance(){
+          if(isLast)showResult();
+          else {index++;render();}
+          focusQuestion();
+        }
+        if(event.agentInvoked && typeof event.respondWith==='function'){
+          // Replacing a form before the browser receives the response cancels the invocation.
+          event.respondWith(Promise.resolve({status:isLast?'match_ready':'next_question'}));
+          setTimeout(advance,0);
+        } else advance();
+      };
     }
     function summary(result){return 'Kilimanjaro route finder\nSuggested itinerary to discuss: '+result.name+'\n'+(result.status==='review'?'Personal review requested.\n':'')+matcher.path(answers).map(q=>q.title+' '+q.options.find(o=>o[0]===answers[q.id])[1]).join('\n');}
     function showResult(){

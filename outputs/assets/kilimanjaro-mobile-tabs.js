@@ -57,18 +57,6 @@
     tabList.closest('section')?.classList.add('kili-tab-section');
     window.addEventListener('hashchange', openLinkedPanel);
     openLinkedPanel();
-    const safari=/\/safari(?:\.html)?\/?$/.test(location.pathname);
-    const kilimanjaro=/\/kilimanjaro(?:\.html)?\/?$/.test(location.pathname);
-    if(safari||kilimanjaro){
-      const hero=document.querySelector('main > section:first-child');
-      if(kilimanjaro)hero?.classList.add('kilimanjaro-hero');
-      const copy=hero?.querySelector('h1')?.parentElement;
-      if(safari&&copy&&!copy.querySelector('[data-explore-trip]')){
-        const expedition=safari?'Wildlife Safari':'Mount Kilimanjaro';
-        copy.insertAdjacentHTML('beforeend',`<div class="expedition-hero-actions mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap"><button type="button" data-explore-trip class="inline-flex items-center justify-center rounded-full bg-summit px-6 py-3 text-xs font-black uppercase tracking-[.12em] text-white shadow-ember transition hover:bg-[#7A4323]">Explore the trip</button><button type="button" data-open-modal data-expedition="${expedition}" class="inline-flex items-center justify-center rounded-full border border-white/30 bg-black/20 px-6 py-3 text-xs font-black uppercase tracking-[.12em] text-white transition hover:border-white">Plan your dates</button></div>`);
-        copy.querySelector('[data-explore-trip]').addEventListener('click',()=>revealTab(tabList.querySelector('[data-tab="overview"]')));
-      }
-    }
     document.addEventListener('click', event => { const tab = event.target.closest('[data-tab]'); if (!tab || !tab.closest('[role="tablist"]')) return; event.preventDefault(); event.stopPropagation(); revealTab(tab); }, true);
     document.addEventListener('click', event => {
       const link=event.target.closest('.route-side a');
@@ -81,6 +69,8 @@
       window.scrollTo({top:Math.max(0,target.getBoundingClientRect().top+window.scrollY-offset),behavior:'smooth'});
     },true);
     if(/\/safari(?:\.html)?\/?$/.test(location.pathname)){
+      const explore = document.querySelector('main > section:first-child [data-explore-trip]');
+      explore?.addEventListener('click', () => revealTab(tabList.querySelector('[data-tab="overview"]')));
       const gear=document.querySelector('[data-panel="gear"] > div');
       if(gear&&!gear.querySelector('[data-gear-inquiry]')){
         gear.insertAdjacentHTML('beforeend','<div class="mt-8 flex flex-col items-start gap-4 rounded-xl border border-summit/30 bg-summit/10 p-6 sm:flex-row sm:items-center sm:justify-between"><div><p class="font-black text-white">Questions about what to pack?</p><p class="mt-2 text-sm leading-relaxed text-white/65">We can review what you own and help you fill the gaps.</p></div><button type="button" data-gear-inquiry data-open-modal data-expedition="Wildlife Safari" class="inline-flex shrink-0 items-center justify-center rounded-full bg-summit px-6 py-3.5 text-xs font-black uppercase tracking-wider text-white transition hover:bg-[#7A4323]">Talk through your gear</button></div>');

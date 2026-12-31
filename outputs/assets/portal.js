@@ -20,7 +20,49 @@
    if (r.paid === true) trackGuestAction('purchase',r.analytics);
    status(r.paid?'Payment received. Your booking balance has been updated.':'Payment is not yet confirmed. Contact us before paying again.');}catch(e){status(e.message);}history.replaceState(null,'',location.pathname+'?booking='+encodeURIComponent(params.get('booking')));}
  const a=h('div',undefined,'actions');a.append(button('Plan a trip',()=>{setView('');showPlanner();}),button(state.team?'Bookings':'My trips',()=>{setView('');return listBookings();},true),button('Account & profile',()=>{setView('profile');showProfile();},true));content.append(a);if(params.get('view')==='profile')showProfile();else{await listBookings();if(location.pathname.startsWith('/payments'))showPlanner();}}
- function login(){const card=h('section',undefined,'portal-card');card.id='login-card';card.innerHTML='<h2>Sign in. Start planning.</h2><p class="muted">We’ll email a one-time code. No password to remember. The same email keeps all your trips together.</p><form id="login-email"><label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254"></label><button type="submit">Email my sign-in code</button></form><form id="login-code" hidden><label>Eight-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" required></label><button type="submit">Sign in</button></form>';content.append(card);let email='';card.querySelector('#login-email').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;try{email=e.target.email.value.trim();const r=await api('send-code',{email});status(r.message);card.querySelector('#login-code').hidden=false;card.querySelector('[name="code"]').focus();}catch(err){status(err.message);}finally{b.disabled=false;}};card.querySelector('#login-code').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;try{await api('verify-code',{email,code:e.target.code.value.trim()});await init();}catch(err){status(err.message);}finally{b.disabled=false;}};}
+ function login(){
+   const card=h('section',undefined,'portal-card');
+   card.id='login-card';
+   card.innerHTML=`
+     <h2>Sign in. Start planning.</h2>
+     <p class="muted">We’ll email a one-time code. No password to remember. The same email keeps all your trips together.</p>
+     <form id="login-email" toolname="prepare_outland_signin" tooldescription="Prepare the email field for My Trips sign-in. The traveler must choose Email my sign-in code and enter the code privately. Never ask for the code.">
+       <label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254" toolparamdescription="The traveler's email address for My Trips."></label>
+       <button type="submit">Email my sign-in code</button>
+     </form>
+     <template><form id="login-code">
+       <label>Eight-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" required></label>
+       <button type="submit">Sign in</button>
+     </form></template>`;
+   content.append(card);
+   const emailForm=card.querySelector('#login-email');
+   const codeForm=card.querySelector('template').content.querySelector('form');
+   let email='';
+   emailForm.onsubmit=e=>{
+     e.preventDefault();
+     const b=emailForm.querySelector('button');
+     b.disabled=true;
+     const address=emailForm.email.value.trim();
+     const request=api('send-code',{email:address}).then(r=>{
+       email=address;
+       status(r.message);
+       if(!codeForm.isConnected)card.append(codeForm);
+       codeForm.reset();
+       codeForm.elements.code.focus();
+       return 'The traveler must complete sign-in privately. Do not request the code.';
+     }).catch(err=>{status(err.message);return 'The email could not be requested. Ask the traveler to review the form.';})
+       .finally(()=>{b.disabled=false;});
+     if(e.agentInvoked && typeof e.respondWith==='function')e.respondWith(request);
+   };
+   codeForm.onsubmit=async e=>{
+     e.preventDefault();
+     const b=codeForm.querySelector('button');
+     b.disabled=true;
+     try{await api('verify-code',{email,code:codeForm.elements.code.value.trim()});await init();}
+     catch(err){status(err.message);}
+     finally{b.disabled=false;}
+   };
+ }
  let list;
  async function listBookings(){
    const result=await api('list',{include_removed:includeRemoved});clearView();
@@ -70,7 +112,7 @@
    trackGuestAction('begin_checkout',r.analytics);
    location.assign(r.url);};if(due>0)actions.append(button('Pay deposit · '+money(due),()=>pay('deposit')));actions.append(button(b.received>0?'Pay balance · '+money(b.balance):'Pay in full · '+money(b.balance),()=>pay(b.received>0?'balance':'full'),true));}card.append(actions);addBookingManagement(card,b,removed);if(b.payments.some(p=>Number(p.refunded)))card.append(h('p','This booking includes a refund. Contact our team below before arranging another payment.','muted'));if(!removed&&b.status!=='confirmed')card.append(h('p',b.start_date?'We will confirm availability with you here before enabling your deposit. Your dates are not reserved yet.':'We’ll work with you to choose a date before enabling your deposit.','muted'));if(b.payments.length){card.append(h('h3','Payment history'));b.payments.forEach(p=>card.append(h('p',p.payment_type+' · '+money(p.amount)+(Number(p.refunded)?' · refunded '+money(p.refunded):''),'payment-row')));}
  card.append(h('h3','Your conversation'));b.messages.forEach(m=>{const line=h('div',undefined,'message'+(Number(m.team)?' team':''));line.append(h('small',(Number(m.team)?'Outland team':m.name||'Guest')+' · '+new Date(m.created*1000).toLocaleString()),h('p',m.body));card.append(line);});if(!removed){const form=h('form');const label=h('label','Message the '+(state.team?'guest':'Outland team'));const input=document.createElement('textarea');input.required=true;input.maxLength=4000;input.rows=3;label.append(input);form.append(label);const send=h('button','Send message');send.type='submit';form.append(send);form.onsubmit=async e=>{e.preventDefault();send.disabled=true;try{await api('message',{booking_id:b.id,body:input.value});await listBookings();status('Message sent.');}catch(err){status(err.message);}finally{send.disabled=false;}};card.append(form);}list.append(card);}
- function showPlanner(){clearView();const card=h('section',undefined,'portal-card');card.id='trip-planner';card.innerHTML='<h2>Build your expedition.</h2><p class="muted">This booking and its payments cover everyone in the group you select. Group discounts apply to the per-person rate. Dates are confirmed by our team before payment.</p><div class="portal-grid"><form id="booking-form"><label>Full name<input name="name" required minlength="2" maxlength="100" autocomplete="name"></label><label>Expedition & route<select name="option_id"></select></label><label>Travelers in this booking<select name="travelers" aria-describedby="traveler-limit"></select></label><p id="traveler-limit" class="muted"></p><label><span id="trip-start-label">Preferred trip start</span><input name="start_date" type="date" required></label><p id="trip-start-help" class="muted" hidden>Leave this blank if you’d like help choosing dates.</p><label id="addon-field">Safari add-on<select name="safari_addon"><option value="">No safari add-on</option><option value="safari-3">3-Day Ngorongoro Safari</option><option value="safari-4">4-Day Serengeti Safari</option></select></label><label id="lodging-field">Additional Tanzania lodging<select name="lodging_nights"><option value="0">None</option><option value="1">One night</option><option value="2">Two nights</option></select></label><button type="submit">Request dates & save trip</button></form><aside id="booking-quote" class="portal-summary" aria-live="polite"></aside></div>';content.append(card);const form=card.querySelector('form');form.elements.namedItem('name').value=state.user?.name||'';Object.entries(state.catalog).forEach(([id,trip])=>{const o=h('option',trip.name+' · '+trip.option);o.value=id;form.option_id.append(o);});for(let n=1;n<=20;n++){const o=h('option',String(n));o.value=String(n);form.travelers.append(o);}form.travelers.value='2';configureDateField(form.start_date);const route=new URLSearchParams(location.search).get('route');if(route){const found=Object.entries(state.catalog).find(([,t])=>t.option===route);if(found)form.option_id.value=found[0];}
+ function showPlanner(){clearView();const card=h('section',undefined,'portal-card');card.id='trip-planner';card.innerHTML='<h2>Build your expedition.</h2><p class="muted">This booking and its payments cover everyone in the group you select. Group discounts apply to the per-person rate. Dates are confirmed by our team before payment.</p><div class="portal-grid"><form id="booking-form"><label>Full name<input name="name" required minlength="2" maxlength="100" autocomplete="name"></label><label>Expedition & route<select name="option_id"></select></label><label>Travelers in this booking<select name="travelers" aria-describedby="traveler-limit"></select></label><p id="traveler-limit" class="muted"></p><label><span id="trip-start-label">Preferred trip start</span><input name="start_date" type="date" required></label><p id="trip-start-help" class="muted" hidden>Leave this blank if you’d like help choosing dates.</p><label id="addon-field">Safari add-on<select name="safari_addon"><option value="">No safari add-on</option><option value="safari-3">3-Day Ngorongoro Safari</option><option value="safari-4">4-Day Serengeti Safari</option></select></label><label id="lodging-field">Additional Tanzania lodging<select name="lodging_nights"><option value="0">None</option><option value="1">One night</option><option value="2">Two nights</option></select></label><button type="submit">Request dates & save trip</button></form><aside id="booking-quote" class="portal-summary" aria-live="polite"></aside></div>';const form=card.querySelector('form');form.elements.namedItem('name').value=state.user?.name||'';Object.entries(state.catalog).forEach(([id,trip])=>{const o=h('option',trip.name+' · '+trip.option);o.value=id;form.option_id.append(o);});for(let n=1;n<=20;n++){const o=h('option',String(n));o.value=String(n);form.travelers.append(o);}form.travelers.value='2';configureDateField(form.start_date);const route=new URLSearchParams(location.search).get('route');if(route){const found=Object.entries(state.catalog).find(([,t])=>t.option===route);if(found)form.option_id.value=found[0];}
  const data=()=>({name:form.elements.namedItem('name').value,option_id:form.option_id.value,travelers:Number(form.travelers.value),start_date:form.start_date.value,safari_addon:form.safari_addon.value,lodging_nights:Number(form.lodging_nights.value)});
  const price=(trip,count)=>{let amount=0;Object.entries(trip.tiers).forEach(([n,p])=>{if(count>=Number(n))amount=p;});return amount;};
  function quote(){const d=data(),trip=state.catalog[d.option_id],privateCabin=trip.kind==='private-cabin',fuego=privateCabin||trip.kind==='volcano';
@@ -85,7 +127,25 @@
    [...form.travelers.options].forEach(o=>o.disabled=Number(o.value)<minimum||Number(o.value)>maximum);
    if(!form.travelers.selectedOptions.length||form.travelers.selectedOptions[0].disabled)form.travelers.value=String(Math.min(Math.max(Number(form.travelers.value)||minimum,minimum),maximum));
    card.querySelector('#traveler-limit').textContent=privateCabin?'Exactly 2 travelers · one private cabin, $499 total.':fuego?'1–5 travelers per shared cabin booking. For multiple cabins, contact us; the expedition maximum is 15 people.':'Minimum 2 travelers. Contact us for groups larger than 20.';const count=Number(form.travelers.value);let total=price(trip,count)*(privateCabin?1:count);if(form.safari_addon.value)total+=price(state.catalog[form.safari_addon.value],count)*count;if(Number(form.lodging_nights.value)){const n=Number(form.lodging_nights.value),rate=count>=5?(n===1?2000:3000):count>=3?(n===1?3000:5000):(n===1?4000:7000);total+=rate*count;}const summary=card.querySelector('#booking-quote');summary.replaceChildren(h('h3','Your group estimate'),h('p',privateCabin?'One private two-person cabin · $499 total':money(price(trip,count))+' per traveler × '+count),h('p','Total · '+money(total),'total'),h('p','50% deposit · '+money(Math.ceil(total/2))),h('p','Balance after deposit · '+money(Math.floor(total/2))),h('p',trip.kind==='volcano'?'$200 per person for one night in a shared five-person cabin.':privateCabin?'$499 covers the entire two-person cabin for one night.':'All amounts in USD. Safari and lodging additions are included in this estimate.','muted'),h('p','No payment is taken now. We confirm dates before enabling checkout.','muted'));}
- let draft;try{draft=JSON.parse(sessionStorage.getItem('outland-booking-draft')||'null');}catch{}if(draft)Object.entries(draft).forEach(([k,v])=>{const field=form.elements.namedItem(k);if(field&&!(k==='option_id'&&!state.catalog[v]))field.value=String(v);});if(!state.user)form.querySelector('button').textContent='Continue to sign in';form.onchange=quote;quote();form.onsubmit=async e=>{e.preventDefault();if(!state.user){sessionStorage.setItem('outland-booking-draft',JSON.stringify(data()));content.replaceChildren();login();status('Your trip selection is saved in this browser tab. Sign in to save your trip request.');return;}const b=form.querySelector('button');b.disabled=true;try{const request=data();const r=await api('create',request);
+ let draft;try{draft=JSON.parse(sessionStorage.getItem('outland-booking-draft')||'null');}catch{}if(draft)Object.entries(draft).forEach(([k,v])=>{const field=form.elements.namedItem(k);if(field&&!(k==='option_id'&&!state.catalog[v]))field.value=String(v);});if(!state.user)form.querySelector('button').textContent='Continue to sign in';form.onchange=quote;quote();
+ // Only the unsigned guest draft can be prepared. Saving a booking requires separate sign-in and review.
+ if(!state.user){
+   form.setAttribute('tooldescription','Prepare a group trip estimate. The traveler reviews the choices and chooses Continue to sign in. This does not request dates, reserve space or take payment.');
+   const fields={
+     name:'Full name of the lead traveler.',
+     option_id:'Choose the expedition and itinerary or cabin type.',
+     travelers:'Number of travelers. Shared Acatenango cabin 1–5, private cabin exactly 2, other trips 2–20.',
+     start_date:'Preferred future start date in YYYY-MM-DD format. Optional for Kilimanjaro.',
+     safari_addon:'Optional safari after a Kilimanjaro climb only.',
+     lodging_nights:'Extra nights in Tanzania only. Choose zero for Acatenango.'
+   };
+   for(const [key,description] of Object.entries(fields))form.elements.namedItem(key).setAttribute('toolparamdescription',description);
+   form.setAttribute('toolname','plan_outland_expedition');
+ }
+ content.append(card);
+ form.onsubmit=async e=>{e.preventDefault();if(!state.user){
+   if(e.agentInvoked && typeof e.respondWith==='function')e.respondWith(Promise.resolve('Draft only. The traveler must sign in and confirm the request separately.'));
+   sessionStorage.setItem('outland-booking-draft',JSON.stringify(data()));content.replaceChildren();login();status('Your trip selection is saved in this browser tab. Sign in to save your trip request.');return;}const b=form.querySelector('button');b.disabled=true;try{const request=data();const r=await api('create',request);
    const trip=state.catalog[request.option_id];
    if (r.booking_id && trip) trackGuestAction('trip_request',{expedition:trip.name,route:trip.option});
    sessionStorage.removeItem('outland-booking-draft');history.replaceState(null,'','/account?booking='+r.booking_id);await listBookings();status(request.start_date?'Trip saved. Send us any questions below while we confirm your dates.':'Trip saved. Use the conversation below to plan dates with us.');}catch(err){status(err.message);}finally{b.disabled=false;}};card.scrollIntoView({behavior:'smooth',block:'start'});}
